@@ -1,22 +1,33 @@
 import { useState } from 'react'
-import { useLocation } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import Calendar from '../components/Calendar'
 import LevelCard from '../components/LevelCard'
+import OnboardingModal from '../components/OnboardingModal'
 import RecommendedActionCard from '../components/RecommendedActionCard'
 import TaskChecklist from '../components/TaskChecklist'
 import { getTodayInSeoul } from '../lib/date'
 
 export default function HomePage() {
-  // 마감 알림을 눌러 들어오면 그 할 일의 날짜가 화면 이동 정보(location.state)로 함께 온다.
+  // 화면 이동 정보(location.state)로 받는 것:
+  //  - date: 마감 알림을 눌러 들어오면 그 할 일의 날짜
+  //  - showOnboarding: 가입을 막 마치고 들어오면 서비스 안내 팝업을 띄운다
   const location = useLocation()
-  const requestedDate = (location.state as { date?: string } | null)?.date
+  const navigate = useNavigate()
+  const state = location.state as { date?: string; showOnboarding?: boolean } | null
+  const requestedDate = state?.date
 
-  // key 가 바뀌면 React 가 화면을 새로 만든다. 홈에 이미 있어도 요청한 날짜(캘린더의 달 포함)로 다시 시작한다.
   return (
-    <HomeContent
-      key={requestedDate ? location.key : 'home'}
-      initialDate={requestedDate ?? getTodayInSeoul()}
-    />
+    <>
+      {/* key 가 바뀌면 React 가 화면을 새로 만든다. 홈에 이미 있어도 요청한 날짜(캘린더의 달 포함)로 다시 시작한다. */}
+      <HomeContent
+        key={requestedDate ? location.key : 'home'}
+        initialDate={requestedDate ?? getTodayInSeoul()}
+      />
+      {state?.showOnboarding && (
+        // 닫으면 이동 정보를 지워서 다시 뜨지 않게 한다.
+        <OnboardingModal onClose={() => navigate('/', { replace: true, state: null })} />
+      )}
+    </>
   )
 }
 

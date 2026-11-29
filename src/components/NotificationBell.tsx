@@ -147,7 +147,7 @@ export default function NotificationBell() {
 }
 
 // 종 아이콘 (시안 components/notification.svg). 안 읽은 알림이 있으면 오른쪽 위에 빨간 점.
-function BellIcon({ hasUnread }: { hasUnread: boolean }) {
+export function BellIcon({ hasUnread }: { hasUnread: boolean }) {
   return (
     <svg
       viewBox="0 0 24 24"
