@@ -40,6 +40,14 @@ export function formatShortDate(dateString: string): string {
   return `${month}/${day} (${getWeekdayName(dateString)})`
 }
 
+// ('2026-11-02', '2026-11-08') → '2026. 11. 2 - 11. 8'  (인사이트 목록의 기간. 해가 바뀌면 끝에도 연도를 붙인다)
+export function formatPeriod(start: string, end: string): string {
+  const a = parseDateString(start)
+  const b = parseDateString(end)
+  const endYear = a.year === b.year ? '' : `${b.year}. `
+  return `${a.year}. ${a.month}. ${a.day} - ${endYear}${b.month}. ${b.day}`
+}
+
 // '2026-11-13T16:00:00' → '2026-11-13'  (일시에서 날짜 부분만)
 export function getDatePart(dateTime: string): string {
   return dateTime.slice(0, 10)
