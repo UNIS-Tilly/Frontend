@@ -23,6 +23,8 @@ type RequestOptions = {
   // false 면 Authorization 헤더를 붙이지 않고, 401 이어도 재발급을 시도하지 않는다. (로그인 등)
   auth?: boolean
   headers?: Record<string, string>
+  // true 면 탭을 닫거나 새로고침하는 중에도 요청이 끊기지 않고 전송된다. (기록 마지막 저장)
+  keepalive?: boolean
 }
 
 // 재발급에 완전히 실패했을 때(= 로그인이 풀렸을 때) AuthProvider 가 화면 상태를 바꿀 수 있게 알려주는 통로
@@ -34,7 +36,7 @@ export function setAuthFailureHandler(handler: (() => void) | null) {
 
 // 실제로 서버에 요청 한 번을 보내고, 백엔드의 공통 응답(ApiResponse)에서 data 만 꺼내 돌려준다.
 async function request<T>(path: string, options: RequestOptions): Promise<T> {
-  const { method = 'GET', body, auth = true, headers = {} } = options
+  const { method = 'GET', body, auth = true, headers = {}, keepalive } = options
 
   const finalHeaders: Record<string, string> = { ...headers }
   if (body !== undefined) finalHeaders['Content-Type'] = 'application/json'
@@ -50,6 +52,7 @@ async function request<T>(path: string, options: RequestOptions): Promise<T> {
       body: body !== undefined ? JSON.stringify(body) : undefined,
       // Refresh Token 쿠키를 주고받으려면 필요하다.
       credentials: 'include',
+      keepalive,
     })
   } catch {
     throw new ApiError(0, 'NETWORK_ERROR', '서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.')

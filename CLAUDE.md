@@ -30,7 +30,7 @@
 ## 3. 기술 스택 (확정)
 
 - React 19 + **TypeScript** + **Vite** (`react-ts`), 패키지 매니저는 **npm**
-- 라우팅: `react-router` (BrowserRouter + `<Routes>`)
+- 라우팅: `react-router` (`createBrowserRouter` + `RouterProvider`는 `main.tsx`, 화면 연결표는 `App.tsx`의 `<Routes>`). 화면 이동을 막는 `useBlocker` 때문에 이 방식을 쓴다(2026-11-30)
 - 서버 데이터: **TanStack Query** — 조회는 `useQuery`, 생성/수정/삭제는 `useMutation`. (서버 데이터 전용이며 "전역 상태 라이브러리"가 아니다.)
 - 서버 통신: 직접 만든 `fetch` 래퍼(`src/api/client.ts`)만 사용한다. **axios는 쓰지 않는다.**
 - 스타일: **Tailwind CSS v4**. 색·폰트·라운드·간격은 `src/index.css`의 `@theme` 토큰으로만 쓰고, 임의의 hex 값을 className에 직접 쓰지 않는다. (토큰 값은 9장)

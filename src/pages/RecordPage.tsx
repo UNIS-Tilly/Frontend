@@ -1,26 +1,18 @@
-import { useState } from 'react'
-import { useLocation } from 'react-router'
+import { useSearchParams } from 'react-router'
 import Calendar from '../components/Calendar'
 import RecordEditor from '../components/RecordEditor'
 import { addDays, formatLongDate, getTodayInSeoul } from '../lib/date'
 
-export default function RecordPage() {
-  // 알림("오늘 기록을 아직 남기지 않았어요")을 눌러 들어오면 그 날짜가 화면 이동 정보(location.state)로 온다.
-  const location = useLocation()
-  const requestedDate = (location.state as { date?: string } | null)?.date
-
-  // 홈과 같은 방식: key 가 바뀌면 화면을 새로 만들어 요청한 날짜로 시작한다.
-  return (
-    <RecordContent
-      key={requestedDate ? location.key : 'record'}
-      initialDate={requestedDate ?? getTodayInSeoul()}
-    />
-  )
-}
-
 // 기록 화면: 왼쪽 캘린더 + 오른쪽 그날의 기록. 시안: docs/design/screens/2-record/2-1-record.svg
-function RecordContent({ initialDate }: { initialDate: string }) {
-  const [selectedDate, setSelectedDate] = useState(initialDate)
+export default function RecordPage() {
+  // 보고 있는 날짜는 주소(/record?date=2026-11-09)에 둔다. 날짜를 바꾸는 것도 "화면 이동"이 되어,
+  // 저장 안 된 내용이 있으면 먼저 저장하고 넘어간다. 알림을 눌러 들어올 때도 이 주소를 쓴다.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const requestedDate = searchParams.get('date')
+  const selectedDate =
+    requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate) ? requestedDate : getTodayInSeoul()
+  // replace: 날짜를 넘길 때마다 "뒤로 가기" 기록이 쌓이지 않게 한다.
+  const selectDate = (date: string) => setSearchParams({ date }, { replace: true })
 
   return (
     // 여백은 시안(1440px) 좌표 기준: 상단 바 아래 32, 왼쪽 32, 오른쪽 80, 칸 사이 24
@@ -30,7 +22,7 @@ function RecordContent({ initialDate }: { initialDate: string }) {
         <Calendar
           key={selectedDate.slice(0, 7)}
           selectedDate={selectedDate}
-          onSelect={setSelectedDate}
+          onSelect={selectDate}
         />
       </div>
 
@@ -39,13 +31,13 @@ function RecordContent({ initialDate }: { initialDate: string }) {
           <DayButton
             label="이전 날"
             path="M14.333 16.667L9.667 12L14.333 7.333"
-            onClick={() => setSelectedDate(addDays(selectedDate, -1))}
+            onClick={() => selectDate(addDays(selectedDate, -1))}
           />
           <h2 className="text-h3 font-semibold text-black">{formatLongDate(selectedDate)}</h2>
           <DayButton
             label="다음 날"
             path="M9.667 7.333L14.333 12L9.667 16.667"
-            onClick={() => setSelectedDate(addDays(selectedDate, 1))}
+            onClick={() => selectDate(addDays(selectedDate, 1))}
           />
         </div>
 

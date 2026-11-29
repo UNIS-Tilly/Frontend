@@ -151,6 +151,8 @@ TILLY 프론트엔드는 아직 로그인·가입 화면과 API 기반 코드만
 
 ## 7. 작업 로그
 
+- **2026-11-30 (기록 ② 자동저장)**: `PUT /records/{date}/draft`(`manual: false`), 입력 멈춘 뒤 3초·화면 이동 전·탭 닫을 때(keepalive) 저장, 순차 전송. `hooks/useAutoSave.ts`·`useSaveBeforeLeave.ts`, `RecordForm.tsx`(입력), `RecordEditor.tsx`(할 일·회고·질문·상태를 모두 받은 뒤에만 입력 가능), `LeaveRecordModal.tsx`(시안 2-2). 저장이 전체 교체라 **기존 질문 답변을 그대로 함께 보냄**(④에서 답변 입력을 붙일 때 `content.answers`만 바꾸면 됨). **사용자 결정: 라우터를 `createBrowserRouter`로 변경**(`main.tsx`, CLAUDE.md 라우팅 줄 수정) — 번들 약 +70KB(gzip +21KB). 기록 날짜는 주소 `/record?date=`로 옮김(알림 이동도 이 주소). 잠긴 주(`summary.locked` 또는 409 `RECORD_LOCKED`)는 읽기 전용 + 안내 문구. 시안에 없어 Claude가 정한 것: 저장 상태 글자 위치(업무 메모 제목 오른쪽), 잠금 안내 문구·모양, 팝업 그림자. `manual: true`(임시저장 버튼)는 화면에 버튼이 없어 안 씀 → 아카이브 "기록 있음"은 기록 완료한 날만 해당(③ 이후). 가짜 서버로 디바운스·순차·이동·실패 팝업·재시도·잠금·탭 닫기 확인, `lint`·`build` 통과. **실제 서버 확인은 아직.**
+
 - **2026-11-30 (기록 ① 틀·날짜·메모·회고 표시)**: 브랜치 `feature/record-page`. **진행 순서: ① 틀·표시 → ② 저장 → ③ 기록 완료 → ④ Tilly 확장 질문.** `RecordPage.tsx`(캘린더 + 날짜 ‹ ›, 알림이 넘긴 날짜로 열기), `RecordEditor.tsx`(업무 체크·메모, 하루 회고, 로딩/실패/할 일 없음), `types/record.ts`·`api/records.ts`(`GET /records/{date}/reflection`)·`hooks/useReflection.ts`. **② 전까지 입력은 저장되지 않음**(코드 TODO). 할 일 없는 날 문구는 시안에 없어 Claude가 정함. ②에서 같이 할 것: 잠긴 주(`GET /records/{date}/summary`의 `locked`) 읽기 전용, 저장 상태 표시, 2-2 팝업. 명세 API_SPEC v0.5(2026-11-29). 가짜 서버로 확인·시안과 캡처 비교, `lint`·`build` 통과.
 
 - **2026-11-30 (할 일 수정)**: ⋮ → "수정"이 `AddTaskModal`(`task` prop 있으면 수정 모드)을 열고 `PATCH /tasks/{id}` `{title, dueDate?}`를 보냄(`hooks/useUpdateTask.ts`, `lib/time.ts` `parseTimeString`). 마감이 없던 할 일에 마감을 안 고르면 `dueDate`를 안 보냄(유지). 5분 단위가 아닌 기존 분 값은 드롭다운에 더해 보여 줌. 잠긴 주 등 실패 문구는 모달 안에 표시. 가짜 서버로 자정·정오·33분·마감 없음·잠금 확인, `lint`·`build` 통과.
