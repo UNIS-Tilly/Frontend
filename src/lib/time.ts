@@ -21,6 +21,15 @@ export function toTimeString(amPm: string, hour: string, minute: string): string
   return `${String(hour24).padStart(2, '0')}:${minute.padStart(2, '0')}`
 }
 
+// '18:00' 에서 30분 전 → '17:30'. 자정보다 앞으로 넘어가면 '00:00' (기록 완료를 열어 주는 시각 계산)
+export function subtractMinutes(time: string, minutes: number): string {
+  const [hour, minute] = time.split(':').map(Number)
+  const total = Math.max(0, hour * 60 + minute - minutes)
+  const hh = String(Math.floor(total / 60)).padStart(2, '0')
+  const mm = String(total % 60).padStart(2, '0')
+  return `${hh}:${mm}`
+}
+
 // toTimeString 의 반대: '14:05' → 드롭다운 값 { amPm: 'PM', hour: '2', minute: '5' } (할 일 수정 때 칸 채우기)
 export function parseTimeString(time: string) {
   const [hour24, minute] = time.split(':').map(Number)

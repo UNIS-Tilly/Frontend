@@ -56,6 +56,26 @@ export function useAutoSave(save: () => Promise<void>) {
     return queueRef.current
   }, [])
 
+  // 다른 저장 요청(기록 완료)을 자동저장과 겹치지 않게 줄 세워 실행한다.
+  // send 가 입력 전체를 보내는 요청이라, 성공하면 그때까지의 입력은 저장된 것으로 본다.
+  // 보내는 동안에는 화면에서 입력을 막아야 한다. (그 사이에 친 글자까지 저장된 것으로 보지 않게)
+  const saveWith = useCallback(<T>(send: () => Promise<T>) => {
+    const result = queueRef.current.then(async () => {
+      const target = versionRef.current
+      const response = await send()
+      savedVersionRef.current = target
+      setSavedVersion(target)
+      setFailed(false)
+      return response
+    })
+    // 줄 자체는 실패해도 끊기지 않게 성공/실패 값으로 바꿔 이어 둔다.
+    queueRef.current = result.then(
+      () => true,
+      () => false,
+    )
+    return result
+  }, [])
+
   // version 이 바뀔 때마다 타이머를 새로 건다. 3초 안에 또 바뀌면 이전 타이머는 취소된다.
   useEffect(() => {
     if (version === 0) return
@@ -73,5 +93,5 @@ export function useAutoSave(save: () => Promise<void>) {
         ? 'saved'
         : 'idle'
 
-  return { markChanged, flush, hasUnsaved, status }
+  return { markChanged, flush, saveWith, hasUnsaved, status }
 }

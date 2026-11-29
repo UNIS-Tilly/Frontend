@@ -1,6 +1,8 @@
 import type {
+  CompleteRecordResponse,
   DailyQuestions,
   DailyReflection,
+  RecordContent,
   RecordSummary,
   SaveDraftRequest,
   SaveDraftResponse,
@@ -19,6 +21,14 @@ export function getReflection(date: string) {
 
 export function getQuestions(date: string) {
   return apiFetch<DailyQuestions>(`/api/records/${date}/questions`)
+}
+
+// 기록 완료(퇴근): 입력 전체를 저장하고 그날을 COMPLETED 로 바꾼다. 처음 완료하는 날이면 레벨이 오른다.
+export function completeRecord(date: string, content: RecordContent) {
+  return apiFetch<CompleteRecordResponse>(`/api/records/${date}/complete`, {
+    method: 'POST',
+    body: content,
+  })
 }
 
 // 임시저장(자동저장). 발행된 주면 409 RECORD_LOCKED

@@ -20,7 +20,7 @@ export default function RecordEditor({ date }: { date: string }) {
         tasks={tasks.data}
         reflection={reflection.data}
         questions={questions.data.questions}
-        locked={summary.data.locked}
+        summary={summary.data}
       />
     )
   }

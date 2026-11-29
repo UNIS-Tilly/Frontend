@@ -51,3 +51,11 @@ export type SaveDraftResponse = {
   status: RecordStatus
   savedAt: string
 }
+
+// POST /api/records/{date}/complete (요청 본문은 RecordContent). 이미 완료한 날도 다시 호출할 수 있다.
+export type CompleteRecordResponse = {
+  date: string
+  status: 'COMPLETED'
+  completedAt: string // 처음 완료한 시각
+  level: number // 갱신된 성장 레벨 (1~9)
+}

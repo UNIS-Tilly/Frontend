@@ -1,14 +1,16 @@
-import { useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useCallback, useState } from 'react'
 import { ApiError } from '../api/client'
-import { saveDraft } from '../api/records'
+import { completeRecord, saveDraft } from '../api/records'
 import { useAutoSave } from '../hooks/useAutoSave'
 import { useSaveBeforeLeave } from '../hooks/useSaveBeforeLeave'
 import { useToggleTask } from '../hooks/useToggleTask'
-import type { DailyReflection, RecordContent, RecordQuestion } from '../types/record'
+import type { DailyReflection, RecordContent, RecordQuestion, RecordSummary } from '../types/record'
 import type { DailyTasks, Task } from '../types/task'
 import Checkbox from './Checkbox'
 import LeaveRecordModal from './LeaveRecordModal'
+import RecordCompleteButton from './RecordCompleteButton'
+import Toast from './Toast'
 
 const MEMO_MAX_LENGTH = 500 // 백엔드 규칙
 const REFLECTION_MAX_LENGTH = 2000 // 백엔드 규칙
@@ -22,18 +24,20 @@ type Props = {
   tasks: DailyTasks
   reflection: DailyReflection
   questions: RecordQuestion[]
-  locked: boolean // 서버가 알려 준 잠금 상태
+  summary: RecordSummary // 기록 상태(완료 여부)와 잠금 상태
 }
 
-// 한 날짜의 기록 입력: 업무별 짧은 메모 + 하루 회고. 입력한 내용은 자동으로 저장된다.
+// 한 날짜의 기록 입력: 업무별 짧은 메모 + 하루 회고 + 기록 완료. 입력한 내용은 자동으로 저장된다.
 // 시안: docs/design/screens/2-record/2-1-record.svg
-export default function RecordForm({ date, tasks, reflection, questions, locked }: Props) {
+export default function RecordForm({ date, tasks, reflection, questions, summary }: Props) {
   const queryClient = useQueryClient()
   const toggleTask = useToggleTask(date)
   const [toggleError, setToggleError] = useState<string | null>(null)
   // 화면을 열어 둔 사이에 잠긴 경우: 저장 요청이 409 RECORD_LOCKED 를 받으면 알게 된다.
   const [rejectedByLock, setRejectedByLock] = useState(false)
-  const readOnly = locked || rejectedByLock
+  const locked = summary.locked || rejectedByLock
+  const [showToast, setShowToast] = useState(false)
+  const closeToast = useCallback(() => setShowToast(false), [])
 
   // 화면에서 고친 값만 따로 들고 있는다. 안 고친 칸은 서버 값을 그대로 보여 주고,
   // 서버 목록을 다시 불러와도(체크 등) 입력 중인 글자는 덮어써지지 않는다.
@@ -58,6 +62,8 @@ export default function RecordForm({ date, tasks, reflection, questions, locked 
 
   // 자동저장 한 번. 실패하면 오류를 던져 useAutoSave 가 "저장 실패"로 표시하게 한다.
   async function save() {
+    // 이미 잠긴 것을 알면(완료 요청이 거절된 경우 등) 대기 중이던 자동저장도 보내지 않는다.
+    if (summary.locked || rejectedByLock) return
     try {
       await saveDraft(date, { manual: false, ...content })
     } catch (error) {
@@ -94,6 +100,28 @@ export default function RecordForm({ date, tasks, reflection, questions, locked 
   }
 
   const autoSave = useAutoSave(save)
+
+  // 기록 완료(퇴근). 자동저장과 겹치지 않게 같은 줄에 세워 보낸다.
+  const complete = useMutation({
+    mutationFn: (sent: RecordContent) => autoSave.saveWith(() => completeRecord(date, sent)),
+    onSuccess: (result, sent) => {
+      // 버튼이 바로 "기록 완료됨"으로 바뀌게 상태를 먼저 고치고, 나머지는 저장 때처럼 맞춘다.
+      queryClient.setQueryData<RecordSummary>(['records', date, 'summary'], (old) =>
+        old ? { ...old, status: result.status, completedAt: result.completedAt } : old,
+      )
+      rememberSaved(sent)
+      void queryClient.invalidateQueries({ queryKey: ['me'] }) // 홈 레벨 카드
+      setShowToast(true)
+    },
+    onError: (error) => {
+      if (error instanceof ApiError && error.errorCode === 'RECORD_LOCKED') {
+        setRejectedByLock(true)
+      }
+    },
+  })
+  // 완료 요청을 보내는 동안에는 입력을 막는다. (보낸 뒤에 친 글자가 빠지지 않게)
+  const readOnly = locked || complete.isPending
+
   const leaveGuard = useSaveBeforeLeave({
     hasUnsaved: autoSave.hasUnsaved,
     flush: autoSave.flush,
@@ -111,7 +139,7 @@ export default function RecordForm({ date, tasks, reflection, questions, locked 
 
   return (
     <>
-      {readOnly && (
+      {locked && (
         // 잠긴 날 (시안에 없는 상태)
         <p
           role="status"
@@ -128,7 +156,7 @@ export default function RecordForm({ date, tasks, reflection, questions, locked 
           description="기억해 둘 업무에만 짧게 남겨도 좋아요. 성과뿐 아니라 고민·판단·시도를 적어도 괜찮아요."
           titleSize="text-body1"
         />
-        {!readOnly && <SaveStatus status={autoSave.status} onRetry={() => void autoSave.flush()} />}
+        {!locked && <SaveStatus status={autoSave.status} onRetry={() => void autoSave.flush()} />}
       </div>
 
       {toggleError && (
@@ -200,6 +228,19 @@ export default function RecordForm({ date, tasks, reflection, questions, locked 
           className={`block h-[120px] resize-none py-m ${INPUT_STYLE}`}
         />
       </div>
+
+      {/* TODO(다음 단계 ④): Tilly 확장 질문 카드가 하루 회고와 완료 버튼 사이에 들어간다 */}
+      <RecordCompleteButton
+        date={date}
+        completed={summary.status === 'COMPLETED'}
+        locked={locked}
+        pending={complete.isPending}
+        // 잠금 오류는 위쪽 안내 문구가 대신한다
+        errorMessage={complete.isError && !locked ? complete.error.message : null}
+        onComplete={() => complete.mutate(content)}
+      />
+
+      {showToast && <Toast message="기록을 완료했어요." onClose={closeToast} />}
 
       {leaveGuard.askToLeave && (
         <LeaveRecordModal onStay={leaveGuard.stay} onLeave={leaveGuard.leave} />
