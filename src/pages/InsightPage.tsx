@@ -1,23 +1,22 @@
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import InsightBanner from '../components/InsightBanner'
 import InsightList from '../components/InsightList'
+import InsightReportView from '../components/InsightReportView'
 
 // 인사이트 화면. 주소에 날짜가 있으면(/insights?date=2026-11-02) 그 주의 리포트, 없으면 인사이트 홈이다.
 export default function InsightPage() {
-  const [searchParams] = useSearchParams()
-  const reportDate = searchParams.get('date')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const requested = searchParams.get('date')
 
-  if (reportDate) {
-    // TODO(다음 단계 ② 리포트, 시안 4-2): 이 임시 안내를 주간 리포트 화면으로 바꾼다.
+  if (requested && /^\d{4}-\d{2}-\d{2}$/.test(requested)) {
     return (
-      <div className="px-2xl py-5xl text-center">
-        <p className="text-body1 text-black-300">
-          {reportDate} 주간 리포트 화면은 다음 단계에서 만들어요.
-        </p>
-        <Link to="/insights" className="mt-m inline-block text-body2 text-primary-600 underline">
-          인사이트 목록으로
-        </Link>
-      </div>
+      // key: 다른 주로 옮기면 화면을 새로 만들어, 앞 주의 상태가 섞이지 않게 한다.
+      <InsightReportView
+        key={requested}
+        date={requested}
+        // replace: 주를 넘길 때마다 "뒤로 가기" 기록이 쌓이지 않게 한다.
+        onChangeDate={(date) => setSearchParams({ date }, { replace: true })}
+      />
     )
   }
 

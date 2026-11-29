@@ -17,8 +17,77 @@ export type WeeklyInsight = {
   weekLabel: string // 예: '10월 3주차'
   status: InsightStatus
   eligibility: InsightEligibility | null // 미발행·실패일 때만 있다
-  // TODO(다음 단계 ② 리포트): 발행(PUBLISHED)일 때의 리포트 모양을 정의한다.
-  report: unknown
+  report: InsightReport | null // 발행(PUBLISHED)일 때만 있다
+}
+
+// 주간 리포트. 근거(evidences)·태그·summary·warnings 는 서버가 주지만 시안에 없어 화면에는 쓰지 않는다.
+export type InsightReport = {
+  insightId: number
+  generatedAt: string
+  warnings: string[] // 예: 'INSUFFICIENT_CONTENT' (메모·회고·답변 없이 할 일 제목만으로 분석)
+  title: string
+  subtitle: string
+  summary: {
+    recordedDays: number
+    memoCount: number
+    reflectionCount: number
+    answerCount: number
+  }
+  // 그 주의 업무 달성: 전체 합계와 월~일 7일의 값
+  weeklyAchievement: {
+    totalCount: number
+    completedCount: number
+    days: DailyAchievement[]
+  }
+  // 같은 달 1주차부터 이 주까지의 주별 값 (오래된 주가 앞)
+  weeklyFlow: WeeklyFlowItem[]
+  strengths: InsightStrength[] // 1~2개
+  improvements: InsightImprovement[] // 1~2개
+  actions: InsightAction[] // 보완 하나당 하나. 보여 주기만 한다
+}
+
+export type DayOfWeek = 'MON' | 'TUE' | 'WED' | 'THU' | 'FRI' | 'SAT' | 'SUN'
+
+export type DailyAchievement = {
+  date: string
+  dayOfWeek: DayOfWeek
+  completedCount: number
+  totalCount: number // 그날 배정한 할 일 수
+}
+
+export type WeeklyFlowItem = {
+  weekLabel: string
+  weekStart: string
+  weekEnd: string
+  completedCount: number
+  totalCount: number
+}
+
+export type InsightEvidence = {
+  date: string
+  type: 'MEMO' | 'REFLECTION' | 'QUESTION_ANSWER' | 'TASK'
+}
+
+export type InsightStrength = {
+  id: number
+  title: string
+  description: string
+  competencyCode: string | null
+  tags: string[]
+  evidences: InsightEvidence[]
+}
+
+export type InsightImprovement = {
+  id: number
+  title: string
+  description: string
+  evidences: InsightEvidence[]
+}
+
+export type InsightAction = {
+  id: number
+  improvementId: number
+  text: string
 }
 
 // POST /api/insights/weekly → 202

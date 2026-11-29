@@ -48,6 +48,14 @@ export function formatPeriod(start: string, end: string): string {
   return `${a.year}. ${a.month}. ${a.day} - ${endYear}${b.month}. ${b.day}`
 }
 
+// ('2026-10-19', '2026-10-25') → '2026.10.19 – 10.25'  (주간 리포트 제목. 해가 바뀌면 끝에도 연도를 붙인다)
+export function formatWeekRange(start: string, end: string): string {
+  const a = parseDateString(start)
+  const b = parseDateString(end)
+  const endYear = a.year === b.year ? '' : `${b.year}.`
+  return `${a.year}.${a.month}.${a.day} – ${endYear}${b.month}.${b.day}`
+}
+
 // '2026-11-13T16:00:00' → '2026-11-13'  (일시에서 날짜 부분만)
 export function getDatePart(dateTime: string): string {
   return dateTime.slice(0, 10)
