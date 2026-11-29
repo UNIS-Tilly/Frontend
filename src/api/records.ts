@@ -2,6 +2,7 @@ import type {
   CompleteRecordResponse,
   DailyQuestions,
   DailyReflection,
+  GenerateQuestionsResponse,
   RecordContent,
   RecordSummary,
   SaveDraftRequest,
@@ -21,6 +22,15 @@ export function getReflection(date: string) {
 
 export function getQuestions(date: string) {
   return apiFetch<DailyQuestions>(`/api/records/${date}/questions`)
+}
+
+// "질문 받기": 입력 전체를 먼저 저장한 뒤 AI 가 질문을 0~3개 만든다. 최대 15초쯤 걸릴 수 있다.
+// 오류: 422 RECORD_EMPTY(완료한 할 일도 회고도 없음), 502 AI_GENERATION_FAILED, 504 AI_TIMEOUT, 409 RECORD_LOCKED
+export function generateQuestions(date: string, content: RecordContent) {
+  return apiFetch<GenerateQuestionsResponse>(`/api/records/${date}/questions`, {
+    method: 'POST',
+    body: content,
+  })
 }
 
 // 기록 완료(퇴근): 입력 전체를 저장하고 그날을 COMPLETED 로 바꾼다. 처음 완료하는 날이면 레벨이 오른다.

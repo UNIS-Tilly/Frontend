@@ -28,9 +28,21 @@ export type RecordQuestion = {
   skipped: boolean
 }
 
+// 화면에서 다루는 질문 하나의 답 상태 (입력칸에 넣기 쉽게 answer 는 null 대신 빈 문자열)
+export type AnswerState = {
+  answer: string
+  skipped: boolean
+}
+
 // GET /api/records/{date}/questions — 질문이 없으면 빈 배열
 export type DailyQuestions = {
   date: string
+  questions: RecordQuestion[]
+}
+
+// POST /api/records/{date}/questions ("질문 받기", 요청 본문은 RecordContent).
+// AI 가 더 물을 것이 없다고 판단하면 빈 배열이 온다. 이미 질문이 있으면 기존 질문을 그대로 준다.
+export type GenerateQuestionsResponse = {
   questions: RecordQuestion[]
 }
 

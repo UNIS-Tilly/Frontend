@@ -1,14 +1,22 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError } from '../api/client'
-import { completeRecord, saveDraft } from '../api/records'
+import { completeRecord, generateQuestions, saveDraft } from '../api/records'
 import { useAutoSave } from '../hooks/useAutoSave'
 import { useSaveBeforeLeave } from '../hooks/useSaveBeforeLeave'
 import { useToggleTask } from '../hooks/useToggleTask'
-import type { DailyReflection, RecordContent, RecordQuestion, RecordSummary } from '../types/record'
+import type {
+  AnswerState,
+  DailyQuestions,
+  DailyReflection,
+  RecordContent,
+  RecordQuestion,
+  RecordSummary,
+} from '../types/record'
 import type { DailyTasks, Task } from '../types/task'
 import Checkbox from './Checkbox'
 import LeaveRecordModal from './LeaveRecordModal'
+import QuestionSection from './QuestionSection'
 import RecordCompleteButton from './RecordCompleteButton'
 import Toast from './Toast'
 
@@ -27,7 +35,7 @@ type Props = {
   summary: RecordSummary // 기록 상태(완료 여부)와 잠금 상태
 }
 
-// 한 날짜의 기록 입력: 업무별 짧은 메모 + 하루 회고 + 기록 완료. 입력한 내용은 자동으로 저장된다.
+// 한 날짜의 기록 입력: 업무별 짧은 메모 + 하루 회고 + Tilly 확장 질문 + 기록 완료. 입력한 내용은 자동으로 저장된다.
 // 시안: docs/design/screens/2-record/2-1-record.svg
 export default function RecordForm({ date, tasks, reflection, questions, summary }: Props) {
   const queryClient = useQueryClient()
@@ -43,22 +51,29 @@ export default function RecordForm({ date, tasks, reflection, questions, summary
   // 서버 목록을 다시 불러와도(체크 등) 입력 중인 글자는 덮어써지지 않는다.
   const [memoEdits, setMemoEdits] = useState<Record<number, string>>({})
   const [reflectionEdit, setReflectionEdit] = useState<string | null>(null)
+  const [answerEdits, setAnswerEdits] = useState<Record<number, AnswerState>>({})
 
   // 2026-11-30 결정: 완료 여부와 상관없이 입력한 순서(id 오름차순) 그대로. 체크해도 줄이 움직이지 않는다.
   const sortedTasks = [...tasks.incomplete, ...tasks.completed].sort((a, b) => a.id - b.id)
   const memoOf = (task: Task) => memoEdits[task.id] ?? task.memo ?? ''
   const reflectionText = reflectionEdit ?? reflection.reflection ?? ''
+  const answerOf = (question: RecordQuestion): AnswerState =>
+    answerEdits[question.id] ?? { answer: question.answer ?? '', skipped: question.skipped }
 
   // 저장할 내용 전체 (저장은 "전체 교체"라 고치지 않은 것도 함께 보낸다)
   const content: RecordContent = {
     taskMemos: sortedTasks.map((task) => ({ taskId: task.id, memo: memoOf(task) })),
     reflection: reflectionText,
-    answers: questions.map((question) => ({
-      questionId: question.id,
-      answer: question.answer,
-      skipped: question.skipped,
-    })),
+    answers: questions.map((question) => {
+      const { answer, skipped } = answerOf(question)
+      return { questionId: question.id, answer: answer || null, skipped }
+    }),
   }
+  // 줄을 서서 나중에 실행되는 요청(질문 받기·기록 완료)이 "보내는 순간의" 입력을 읽도록 ref 에도 둔다.
+  const contentRef = useRef(content)
+  useEffect(() => {
+    contentRef.current = content
+  })
 
   // 자동저장 한 번. 실패하면 오류를 던져 useAutoSave 가 "저장 실패"로 표시하게 한다.
   async function save() {
@@ -94,6 +109,17 @@ export default function RecordForm({ date, tasks, reflection, questions, summary
       date,
       reflection: saved.reflection || null,
     })
+    queryClient.setQueryData<DailyQuestions>(['records', date, 'questions'], (old) =>
+      old
+        ? {
+            ...old,
+            questions: old.questions.map((question) => {
+              const sent = saved.answers.find((item) => item.questionId === question.id)
+              return sent ? { ...question, answer: sent.answer, skipped: sent.skipped } : question
+            }),
+          }
+        : old,
+    )
     // 서버 값으로 한 번 더 맞춘다 (상태·메모 개수 포함)
     void queryClient.invalidateQueries({ queryKey: ['tasks', date] })
     void queryClient.invalidateQueries({ queryKey: ['records', date] })
@@ -101,10 +127,38 @@ export default function RecordForm({ date, tasks, reflection, questions, summary
 
   const autoSave = useAutoSave(save)
 
+  // 서버가 잠금으로 거절하면 읽기 전용으로 바꾼다.
+  const handleLockError = (error: Error) => {
+    if (error instanceof ApiError && error.errorCode === 'RECORD_LOCKED') setRejectedByLock(true)
+  }
+
+  // 질문 받기: 서버가 입력을 먼저 저장하고 AI 질문을 만든다. 저장이 겹치지 않게 자동저장과 같은 줄에 세운다.
+  const generate = useMutation({
+    mutationFn: () =>
+      autoSave.saveWith(async () => {
+        const sent = contentRef.current
+        const result = await generateQuestions(date, sent)
+        return { sent, questions: result.questions }
+      }),
+    onSuccess: ({ sent, questions: received }) => {
+      rememberSaved(sent)
+      queryClient.setQueryData<DailyQuestions>(['records', date, 'questions'], {
+        date,
+        questions: received,
+      })
+    },
+    onError: handleLockError,
+  })
+
   // 기록 완료(퇴근). 자동저장과 겹치지 않게 같은 줄에 세워 보낸다.
   const complete = useMutation({
-    mutationFn: (sent: RecordContent) => autoSave.saveWith(() => completeRecord(date, sent)),
-    onSuccess: (result, sent) => {
+    mutationFn: () =>
+      autoSave.saveWith(async () => {
+        const sent = contentRef.current
+        const result = await completeRecord(date, sent)
+        return { sent, result }
+      }),
+    onSuccess: ({ sent, result }) => {
       // 버튼이 바로 "기록 완료됨"으로 바뀌게 상태를 먼저 고치고, 나머지는 저장 때처럼 맞춘다.
       queryClient.setQueryData<RecordSummary>(['records', date, 'summary'], (old) =>
         old ? { ...old, status: result.status, completedAt: result.completedAt } : old,
@@ -113,11 +167,7 @@ export default function RecordForm({ date, tasks, reflection, questions, summary
       void queryClient.invalidateQueries({ queryKey: ['me'] }) // 홈 레벨 카드
       setShowToast(true)
     },
-    onError: (error) => {
-      if (error instanceof ApiError && error.errorCode === 'RECORD_LOCKED') {
-        setRejectedByLock(true)
-      }
-    },
+    onError: handleLockError,
   })
   // 완료 요청을 보내는 동안에는 입력을 막는다. (보낸 뒤에 친 글자가 빠지지 않게)
   const readOnly = locked || complete.isPending
@@ -229,7 +279,20 @@ export default function RecordForm({ date, tasks, reflection, questions, summary
         />
       </div>
 
-      {/* TODO(다음 단계 ④): Tilly 확장 질문 카드가 하루 회고와 완료 버튼 사이에 들어간다 */}
+      <QuestionSection
+        questions={questions}
+        answerOf={answerOf}
+        onChange={(questionId, answer) => {
+          setAnswerEdits((current) => ({ ...current, [questionId]: answer }))
+          autoSave.markChanged()
+        }}
+        locked={locked}
+        generating={generate.isPending}
+        generateError={locked ? null : generate.error}
+        generatedNothing={generate.isSuccess && generate.data.questions.length === 0}
+        onGenerate={() => generate.mutate()}
+      />
+
       <RecordCompleteButton
         date={date}
         completed={summary.status === 'COMPLETED'}
@@ -237,7 +300,7 @@ export default function RecordForm({ date, tasks, reflection, questions, summary
         pending={complete.isPending}
         // 잠금 오류는 위쪽 안내 문구가 대신한다
         errorMessage={complete.isError && !locked ? complete.error.message : null}
-        onComplete={() => complete.mutate(content)}
+        onComplete={() => complete.mutate()}
       />
 
       {showToast && <Toast message="기록을 완료했어요." onClose={closeToast} />}
