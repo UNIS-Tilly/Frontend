@@ -89,7 +89,8 @@ export default function OnboardingStage({ menu, cursor, children }: Props) {
 function Cursor({ x, y, pressed }: CursorState) {
   return (
     <div
-      className="pointer-events-none absolute top-0 left-0 z-50 transition-transform duration-300 ease-in-out"
+      // 움직이는 시간(500ms). 시간표에서는 옮기고 650ms 뒤에 눌러, 도착한 것을 보고 누르게 한다.
+      className="pointer-events-none absolute top-0 left-0 z-50 transition-transform duration-500 ease-in-out"
       style={{ transform: `translate(${x}px, ${y}px)` }}
     >
       <span
