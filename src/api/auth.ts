@@ -22,11 +22,3 @@ export function register(request: RegisterRequest) {
 export function logout() {
   return apiFetch<null>('/api/auth/logout', { method: 'POST' })
 }
-
-// 개발용 로그인. 백엔드가 local 프로파일로 켜져 있을 때만 동작한다. (구글 설정 없이 화면 개발 가능)
-export function devLogin() {
-  return apiFetch<{ accessToken: string; userId: number }>('/api/auth/dev-login', {
-    method: 'POST',
-    auth: false,
-  })
-}

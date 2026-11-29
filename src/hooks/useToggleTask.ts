@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { updateTask } from '../api/tasks'
+import { trackEvent } from '../lib/analytics'
 import type { DailyTasks, Task } from '../types/task'
 
 type ToggleInput = { task: Task; completed: boolean }
@@ -31,6 +32,10 @@ export function useToggleTask(date: string) {
       if (context?.previous) {
         queryClient.setQueryData(queryKey, context.previous)
       }
+    },
+
+    onSuccess: (_data, { completed }) => {
+      if (completed) trackEvent('task_complete') // 체크를 푸는 것은 세지 않는다
     },
 
     onSettled: () => queryClient.invalidateQueries({ queryKey }),

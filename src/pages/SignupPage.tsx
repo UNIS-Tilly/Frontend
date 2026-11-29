@@ -8,6 +8,7 @@ import CapacitiesStep from '../components/CapacitiesStep'
 import TermsAgreeStep from '../components/TermsAgreeStep'
 import { useAuth } from '../hooks/useAuth'
 import { useProfileOptions } from '../hooks/useProfileOptions'
+import { trackEvent } from '../lib/analytics'
 import { selectValidCompetencies } from '../lib/profile'
 import { toTimeString } from '../lib/time'
 import type { SignupState } from '../types/auth'
@@ -82,6 +83,7 @@ export default function SignupPage() {
           gender,
           age,
         })
+        trackEvent('sign_up') // 계정은 여기서 만들어진다 (뒤 단계가 실패해도 가입은 된 상태)
         completeLogin(result.accessToken) // 여기서부터 로그인 상태라 아래 API 를 부를 수 있다
         setRegistered(true)
       }

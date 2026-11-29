@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { loginWithGoogle } from '../api/auth'
 import { useAuth } from '../hooks/useAuth'
+import { trackEvent } from '../lib/analytics'
 import { consumeAndVerifyState } from '../lib/googleOAuth'
 import type { SignupState } from '../types/auth'
 
@@ -36,6 +37,7 @@ export default function GoogleCallbackPage() {
         const result = await loginWithGoogle(authCode)
 
         if (result.status === 'LOGGED_IN' && result.accessToken) {
+          trackEvent('login')
           completeLogin(result.accessToken)
           navigate('/', { replace: true })
         } else if (result.signupToken && result.email) {

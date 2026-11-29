@@ -3,3 +3,7 @@ export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? ''
 export const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? ''
 export const GOOGLE_REDIRECT_URI =
   import.meta.env.VITE_GOOGLE_REDIRECT_URI ?? `${window.location.origin}/auth/callback/google`
+// Google Analytics 측정 ID (G-로 시작). 비어 있으면 통계를 보내지 않는다.
+export const GA_MEASUREMENT_ID: string = import.meta.env.VITE_GA_MEASUREMENT_ID ?? ''
+// 개발 서버(npm run dev)로 실행 중인지
+export const IS_DEV: boolean = import.meta.env.DEV

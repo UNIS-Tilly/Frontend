@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router'
+import { usePageViews } from './hooks/usePageViews'
 import AppLayout from './layouts/AppLayout'
 import RequireAuth from './layouts/RequireAuth'
 import ArchivePage from './pages/ArchivePage'
@@ -14,6 +15,8 @@ import SignupPage from './pages/SignupPage'
 
 // 주소(URL)와 화면(page)을 연결하는 지도. (Spring 의 @RequestMapping 목록과 비슷한 역할)
 export default function App() {
+  usePageViews() // 방문 통계(GA)
+
   return (
     <Routes>
       {/* 로그인 없이 볼 수 있는 화면 */}
