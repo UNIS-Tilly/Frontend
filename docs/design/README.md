@@ -57,7 +57,7 @@ _inbox/       새로 내보낸 파일 임시 보관
 | insight-strength.svg | 인사이트 강점 카드 |
 | insight-recommendation.svg | 추천 행동 선택 항목 (선택/해제) |
 | plan-box.svg | 요금제 상태 카드 (프리미엄 이용 중 / 무료 이용 중) |
-| level-card.svg | 홈 성장 단계 카드 3종 (1단계 흙 / 새싹 / 흙+새싹 그림). 그림은 `level-stages.svg`와 같은 PNG를 잘라 쓴다. 2·3번째는 문구가 맞지 않아 자리 채움으로 보임. 코드는 첫 번째만 사용(흙 그림 → `src/assets/level-soil.png`) |
+| level-card.svg | 홈 성장 단계 카드 3종 (1단계 흙 / 새싹 / 흙+새싹 그림). 그림은 `level-stages.svg`와 같은 PNG를 잘라 쓴다. 2·3번째는 문구가 맞지 않아 자리 채움으로 보임. 코드는 첫 번째의 배치를 쓰고 서버 레벨에 따라 그림·이름을 바꾼다. 진행 막대는 level/9(프론트가 정함, 2026-11-30) |
 
 ### screens
 | 파일 | 화면 |
@@ -75,7 +75,7 @@ _inbox/       새로 내보낸 파일 임시 보관
 | 1-home/1-7-home-notification.svg | 홈: 종 아이콘을 눌러 연 알림 패널 ("알림" + 안 읽은 개수, "모두 읽음", 알림 4종 예시: 마감 임박 · 주간 인사이트 도착 · 오늘 기록 안 함 · 단계 성장). 읽은 알림은 회색 배경, 안 읽은 알림은 흰 배경(디자이너 전언). 백엔드 알림 API(API_SPEC 13장)로 구현됨 — 성장 알림은 범위에서 빠짐 |
 | 1-home/date-picker.svg | 날짜 선택 달력 |
 | 1-home/popover-task-menu.svg | 할 일 ⋮ 메뉴 팝오버 (수정 / 내일 하기 / 삭제) |
-| 1-home/level-stages.svg | 성장 단계 그림 9종 한 장 (흙→새싹→…→커피 받기). 안에 PNG가 들어 있음 |
+| 1-home/level-stages.svg | 성장 단계 그림 9종 한 장 (흙→새싹→…→커피 받기). 안에 PNG가 들어 있음. 라벨을 뺀 그림을 잘라 `src/assets/level-*.png`로 사용 |
 | 1-home/guide/guide-popup.svg | 홈 기능 안내 팝업 1번째 장 ("출근 후 5분 체크리스트를 작성해요", 800×600) |
 | 1-home/guide/guide-popup-last.svg | 안내 팝업 6번째(마지막) 장 ("이제 TILLY와 함께 슬기로운 인턴 생활을 시작해 볼까요?", "시작하기"). 뒤 화면을 어둡게 덮음. 그림 자리는 비어 있고, 뒤에 비치는 기록 화면은 옛 시안 |
 | 1-home/guide/guide-growth-circle.svg | 안내 팝업용으로 보이는 성장 그림 (599×345, 흰 원 4개: 흙·새싹·나무·커피(파란 원), "기록이 쌓일수록 자라요") |
