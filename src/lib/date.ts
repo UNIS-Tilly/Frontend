@@ -70,6 +70,21 @@ export function addDays(dateString: string, days: number): string {
   return toDateString(result.getFullYear(), result.getMonth() + 1, result.getDate())
 }
 
+// 알림 시각 표시. '2026-11-28T10:00:00'(서울 시간) → '방금 전' / '5분 전' / '1시간 전' / '어제' / '2일 전'
+export function formatTimeAgo(dateTime: string): string {
+  // 서버 시각에는 시간대 표시가 없어서 '+09:00'(서울)을 붙여 해석한다.
+  const elapsedMs = Date.now() - new Date(`${dateTime}+09:00`).getTime()
+  const minutes = Math.floor(elapsedMs / 60_000)
+  if (minutes < 1) return '방금 전'
+  if (minutes < 60) return `${minutes}분 전`
+
+  // 1시간이 넘으면 달력 날짜로 나눈다. (오늘 / 어제 / 그 이전)
+  const days = diffInDays(getDatePart(dateTime), getTodayInSeoul())
+  if (days === 0) return `${Math.floor(minutes / 60)}시간 전`
+  if (days === 1) return '어제'
+  return `${days}일 전`
+}
+
 // 사용자가 어느 나라에 있든 "오늘"은 서울 기준으로 계산한다.
 // 'en-CA' 로케일은 날짜를 YYYY-MM-DD 모양으로 돌려주는 점을 이용한다.
 export function getTodayInSeoul(): string {

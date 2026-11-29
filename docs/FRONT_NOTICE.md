@@ -17,6 +17,92 @@
 
 ---
 
+### 2026-11-29 / `feature/insight-prompt-feedback` / ⚠️ 호환 깨짐(작음) / 인사이트 개선 항목의 `starPart` 삭제, 소제목 문구 변경
+
+아직 `develop`에 머지되기 전입니다. 대상: `GET /api/insights/weekly`의 `report`(인사이트 상세).
+
+- **`improvements[]`가 `{ id, title, description, evidences }`로 바뀝니다** ⚠️: **`starPart` 필드는 삭제**됩니다(사용자에게 보이지 않는 분석 기준이라 불필요). 화면에서 읽고 있었다면 지워 주세요
+- 개선 `title`·`description`은 "~하면 좋아요"처럼 **제안하는 문장**으로 나옵니다. 개선은 항상 1~2개입니다(0개 없음). 회고에서 사용자가 스스로 아쉬워한 점은 강점이 아니라 개선 항목으로 나옵니다
+- **`subtitle`**: 지난 주 기록이 있으면 완수율이 높아졌는지·낮아졌는지·같은지에 따라 **정해진 응원 문구 3가지 중 하나가 그대로** 옵니다(예: "지난 주보다 계획한 업무를 더 많이 완수한 한 주에요! …"). 지난 주 기록이 없으면 이번 주를 격려하는 한 문장입니다. `title`에는 지난 주와의 비교 표현이 없습니다
+- 그 밖의 필드, 상태 값(`NOT_PUBLISHED`/`GENERATING`/`PUBLISHED`/`FAILED`), 에러 코드는 그대로입니다. 홈 카드(`/latest`)와 목록(`/list`)도 그대로입니다
+
+프론트 조치: `improvements[].starPart` 참조 제거, `subtitle`은 문구를 그대로 보여주기(줄바꿈·길이 여유: 최대 약 90자).
+
+---
+
+### 2026-11-28 / 안내 / 월요일 연동 전 확인 사항
+
+- **연결 설정**: CORS는 `http://localhost:5173`만 허용합니다(`127.0.0.1`은 불가, 다른 주소를 쓰면 알려 주세요). 쿠키가 오가는 `/api/auth/*` 호출에는 `credentials: 'include'`, 토큰 재발급(`POST /api/auth/reissue`)에는 `X-Tilly-Client: web` 헤더가 필요합니다. 구글 로그인 없이 시험할 토큰은 `POST /api/auth/dev-login`(`local` 프로파일 서버에만 있음)으로 받습니다
+- **인사이트 화면**: 새 분석 요청은 그 주 **금요일(퇴근 완료 후)·토요일·일요일**에만 되고(`eligibility.requestable`), 월요일에는 이미 발행된 인사이트만 조회됩니다. 발행된 인사이트가 없는 서버에서는 `status: "NOT_PUBLISHED"` 화면만 보입니다. 발행되면 그 주 전체가 잠겨 기록·할 일 수정이 `409 RECORD_LOCKED`입니다
+- **develop에 있는 것**: 인증·내 정보·할 일·기록·질문 받기(0개 가능)·인사이트·CORS·재직 직군 세부(`currentJobDetail`). **아직 없는 것**: 알림 API(`feature/notification`, PR 대기)
+
+프론트 조치: 연동 환경(주소·로컬 서버 프로파일) 확인, 위 세 가지 중 이미 구현한 것과 다른 부분이 있으면 알려 주세요.
+
+---
+
+### 2026-11-28 / `feature/insight-prompt` / 변경(내용만) / 주간 인사이트 문구 생성 방식(프롬프트) 교체 — API 형식 변경 없음
+
+`develop`에는 아직 없고 PR 대기 중입니다. AI가 인사이트를 만드는 지시문(프롬프트)을 기획 안으로 바꾼 것이라 **요청·응답 형식, 필드, 에러 코드는 그대로**입니다.
+
+- 달라지는 것은 **내용**입니다: 강점·개선은 각각 1~2개(0개는 없음), 추천 행동은 개선당 1개(20자 이내), 제목·소제목의 숫자는 서버가 계산한 값만 쓰입니다
+- AI 응답이 서버 검증을 통과하지 못하면 서버가 한 번 더 시도하고, 그래도 안 되면 조회에서 `status: "FAILED"`가 됩니다. 실제 AI 연동에서는 **간헐적으로 `FAILED`가 나올 수 있으니** 실패 안내와 "분석 요청하기" 다시 누르기(`FAILED` 뒤에는 재요청 가능)를 확인해 주세요
+- 분석은 비동기라 `POST` 뒤 `GET /api/insights/weekly`를 폴링하는 흐름은 그대로입니다
+
+프론트 조치: 없음(`FAILED` 화면과 재요청만 점검).
+
+---
+
+### 2026-11-28 / `feature/notification` / 신규 / 알림 API (헤더 종 아이콘 목록)
+
+`feature/notification` 브랜치로 푸시되어 PR 대기 중이라 **아직 `develop`에는 없습니다**(머지되면 알려 드립니다). 상세는 `API_SPEC.md` 13장입니다. 전달 방식은 **앱 안 목록만**이고 웹 푸시·이메일은 없습니다.
+
+- **`GET /api/notifications?page=0&size=20`** (인증 필요): `{ "unreadCount": 2, "items": [ { "id", "type", "title", "body", "read", "createdAt", "target" } ], "page", "size", "totalElements", "hasNext" }`. 최신순 고정, `size` 1~50(기본 20)
+  - `type`: `TASK_DUE_SOON`(마감 1시간 전) / `INSIGHT_PUBLISHED`(인사이트 도착) / `RECORD_REMINDER`(퇴근 5분 전 기록 안내). 성장 알림은 아직 없습니다
+  - `title`, `body`는 **서버가 만든 문구 그대로** 보여주면 됩니다
+  - `createdAt`은 `2026-11-28T10:00:00`(초까지, 오프셋 없음, 서울 시간). "방금 전·1시간 전·어제·2일 전"은 **프론트가 계산**합니다
+  - `read`: false면 파란 점·흰 배경, true면 회색 배경
+  - `target`: 클릭 시 이동 대상 `{ "type": "TASK" | "INSIGHT" | "RECORD", "id": 숫자 또는 null, "date": "YYYY-MM-DD" 또는 null }` (`TASK`는 `date`의 할 일 화면, `INSIGHT`는 `id`의 인사이트 상세, `RECORD`는 `date`의 기록 화면). 없으면 `null`
+- **`GET /api/notifications/unread-count`**: `{ "unreadCount": 2 }`. 배지를 주기적으로 갱신(폴링)할 때 쓰세요
+- **`PATCH /api/notifications/{id}/read`**: 알림을 눌렀을 때 호출. 응답 `{ "unreadCount": 1 }`. 이미 읽은 알림이어도 200입니다. 없는 알림·남의 알림은 `404 NOTIFICATION_NOT_FOUND`
+- **`POST /api/notifications/read-all`**: "모두 읽음" 버튼. 본문 없음, 응답 `{ "unreadCount": 0 }`
+- 알림은 30일 뒤 삭제되고 개별 삭제 API는 없습니다
+- 인사이트 알림 문구는 임시입니다: "11월 2주차 분석 결과를 확인해 보세요."(화면의 "다음 주 행동을 골라 보세요"는 추천 행동 반영이 없어져 쓰지 않습니다. 기획 확인 중)
+
+프론트 조치: 종 아이콘에 배지(`unreadCount`)와 목록 연결, 항목 클릭 시 읽음 처리 후 `target`으로 이동, "모두 읽음" 버튼 연결, 배지 주기적 조회, `404 NOTIFICATION_NOT_FOUND` 처리(목록 새로고침).
+
+---
+
+### 2026-11-28 / `feature/user-job-detail` / ⚠️ 호환 깨짐 / 질문 받기: 질문이 0개일 수 있음, 생성 조건은 "완료한 할 일 또는 회고"
+
+`develop`에 머지되었습니다(PR #21). 대상: `POST /api/records/{date}/questions`(질문 받기)와 자동 질문(`GET /api/records/{date}/questions`로 조회).
+
+- **`questions`가 빈 배열일 수 있습니다** ⚠️: AI가 "더 물을 게 없다"고 판단하면 `200 { "questions": [] }`이 옵니다. 이전에는 항상 1~3개였습니다. 빈 배열일 때는 질문 카드 대신 안내(문구는 기획 확인, PLANNING_NOTICE P-20)를 보여주거나 바로 퇴근 완료로 이동하게 하세요
+- 질문이 0개인 날은 **서버에 저장되지 않습니다**. 기록을 고친 뒤 **다시 질문 받기를 호출하면 AI가 다시 질문을 만듭니다**(질문이 1개 이상 만들어진 뒤에는 이전처럼 다시 만들지 않고 기존 질문을 돌려줍니다)
+- 자동 질문이 0개로 끝나면 `GET /api/records/{date}/questions`도 빈 목록입니다. 질문 카드가 안 뜨는 것이 정상일 수 있습니다
+- **생성 조건 변경** ⚠️: 그날 **완료한 할 일이 1개 이상이거나 회고가 있어야** 합니다. **미완료 할 일만 있는 날은 `422 RECORD_EMPTY`** 입니다(이전에는 할 일이 1개라도 있으면 가능). 메시지는 "완료한 할 일이나 회고가 있어야 질문을 생성할 수 있습니다."로 바뀝니다
+- 질문 받기 응답 형식, 에러 코드(`RECORD_EMPTY`/`AI_GENERATION_FAILED`/`AI_TIMEOUT`/`RECORD_LOCKED`)는 그대로입니다
+- 희망 직군·선택 역량(`profile`)과 재직 직군이 질문 생성 때 AI에 함께 전달됩니다(AI 전송 고지 문구에 반영 필요)
+
+프론트 조치: 질문 받기 응답이 `questions: []`인 경우를 처리(질문 카드 숨김 또는 안내), `422 RECORD_EMPTY` 안내 문구를 "완료한 할 일을 체크하거나 회고를 작성해 주세요" 류로 바꾸기(문구는 기획 확인), 빈 응답 뒤에도 질문 받기 버튼을 다시 누를 수 있게 하기.
+
+---
+
+### 2026-11-27 / `feature/user-job-detail` / 신규 / 재직 직군의 세부 직군 `currentJobDetail` (직접 입력, 선택)
+
+`develop`에 머지되었습니다(PR #21).
+
+- **`PUT /api/users/me/profile`** 요청에 `currentJobDetail`(string | null) 추가. 예: `{ "currentJobGroup": "IT_DEVELOPMENT", "currentJobDetail": "백엔드 개발", ... }`
+- **`GET /api/users/me`**, 프로필 수정 응답에도 `currentJobDetail`(string | null) 추가
+- 선택 항목, **최대 30자**. 서버가 앞뒤 공백을 제거하고, 빈 값은 `null`로 저장
+- **`currentJobGroup` 없이 `currentJobDetail`만 보내면 `400 BAD_REQUEST`**. 30자 초과도 `400 BAD_REQUEST`
+- 프로필 수정은 **전체 교체**라서 `currentJobDetail`을 빼고 보내면 **저장된 값이 지워집니다**
+- 희망 직군(`targetJobGroup`)에는 세부 직군이 없습니다. 선택지 API도 바뀌지 않았습니다
+- 재직 직군과 세부 직군은 주간 인사이트·확장 질문 생성에서 AI에 함께 전달됩니다(AI 전송 고지 문구에 반영 필요)
+
+프론트 조치: 재직 직군을 선택했을 때만 세부 직군 입력칸(30자 제한)을 활성화하고, 재직 직군을 해제하면 값도 비워 보냅니다. 프로필 저장 때 기존 값을 항상 함께 보냅니다.
+
+---
+
 ### 2026-11-24 / `feature/cors` / 신규 / CORS 설정 (로컬 `http://localhost:5173` 허용)
 
 백엔드가 프론트 로컬 개발 서버(`http://localhost:5173`)에서 오는 요청을 허용합니다. 서버를 `local` 프로파일로 띄운 상태에서 쓰는 설정입니다.
@@ -60,7 +146,7 @@
     - `weeklyAchievement`: `{ totalCount, completedCount, days: [{ date, dayOfWeek, completedCount, totalCount }] }` — **월~일 7일 전체**(토·일 포함), 그날(배정일) 추가한 할 일 수 / 그 중 완료한 수. `dayOfWeek`: `MON`~`SUN`. 비율 계산은 프론트
     - `weeklyFlow`: `[{ weekLabel, weekStart, weekEnd, completedCount, totalCount }]` — **같은 달 1주차부터 해당 주차까지**(해당 주 포함), 정의는 `weeklyAchievement`와 같음
     - `strengths`(1~2개): `{ id, title, description, competencyCode, tags, evidences }` — **`competencyCode`는 사용자가 선택한 역량 코드 중 하나, 기록에 근거가 없으면 `null`**(null이면 역량 배지를 숨기세요). `tags`는 `#` 없이 텍스트만
-    - `improvements`(1~2개): `{ id, title, description, starPart, evidences }` — **`starPart`**: `S`(상황) / `T`(핵심 과제 파악) / `A`(행동의 판단 기준·이유) / `R`(성과 수치)
+    - `improvements`(1~2개): `{ id, title, description, starPart, evidences }` — **(→ 2026-11-29에 `starPart` 삭제)** **`starPart`**: `S`(상황) / `T`(핵심 과제 파악) / `A`(행동의 판단 기준·이유) / `R`(성과 수치)
     - `evidences[]`(강점·보완 모두): `{ date, type }`, `type` = `MEMO` / `REFLECTION` / `QUESTION_ANSWER` / `TASK`. 칩을 누르면 그 날짜 기록(`GET /api/tasks?date=`, `GET /api/records/{date}/reflection`, `.../questions`)으로 이동
     - `actions`: `[{ id, improvementId, text }]` — 보완 하나당 하나, **20자 이내**. 홈에 보여주기만 하고 **할 일로 반영하지 않습니다**(반영 API·`reflected`·행동 선택 없음)
 - **`POST /api/insights/weekly`** (신규): 요청 `{ "date": "2026-10-24" }`(분석할 주 안의 날짜, 보통 오늘) → **`202`**, `data` = `{ insightId, weekStart, weekEnd, weekLabel, status: "GENERATING" }`. 분석은 서버에서 비동기로 진행되므로 **`GET /api/insights/weekly`를 폴링**하세요(AI 응답 대기 최대 수 분)
@@ -90,9 +176,9 @@
 
 - **`POST /api/records/{date}/questions`** (인증 필요) — "질문 받기" 버튼 (RC-06)
   - **요청 본문**: 임시저장(`PUT draft`)과 같은 **현재 입력 전체**, 단 `manual` 없음: `{ "taskMemos": [...], "answers": [...], "reflection": "…" }` (모두 선택, 비우면 "없음"). 서버가 **먼저 저장**(자동저장과 같은 규칙, 기록 상태는 `NOT_STARTED`→`DRAFT`로 올리지 않음)한 뒤 질문을 만듭니다
-  - **응답 `data`**: `{ "questions": [ { "id", "order", "text", "answer", "skipped" } ] }` — 항목 형식은 `GET /records/{date}/questions`와 같습니다. 질문은 **항상 1~3개**
+  - **응답 `data`**: `{ "questions": [ { "id", "order", "text", "answer", "skipped" } ] }` — 항목 형식은 `GET /records/{date}/questions`와 같습니다. 질문은 **항상 1~3개** → **변경됨(→ 2026-11-28 항목): 0~3개, 빈 배열일 수 있음**
   - **이미 질문이 있으면 새로 만들지 않고 기존 질문을 그대로** 돌려줍니다(본문 저장은 수행, 답변을 같이 보내면 반영). 질문 재생성은 없습니다
-  - **생성 조건**: 그날 할 일이 1개 이상이거나 회고가 있으면 됩니다(메모가 없어도 됨). 둘 다 없으면 **`422 RECORD_EMPTY`**
+  - **생성 조건**: 그날 할 일이 1개 이상이거나 회고가 있으면 됩니다(메모가 없어도 됨). 둘 다 없으면 **`422 RECORD_EMPTY`** → **변경됨(→ 2026-11-28 항목): 완료한 할 일이 1개 이상이거나 회고가 있어야 합니다. 미완료 할 일만 있으면 422**
   - 퇴근 완료(`COMPLETED`) 뒤에도 질문이 없으면 만들 수 있습니다
   - **오류**: `422 RECORD_EMPTY` / `502 AI_GENERATION_FAILED` / `504 AI_TIMEOUT` / `400 BAD_REQUEST`(날짜·길이 오류) / `404 TASK_NOT_FOUND`·`QUESTION_NOT_FOUND`(그날 것이 아닌 ID). AI가 실패해도 **입력은 저장되어 있으므로** 질문 카드에 "다시 시도"를 보이고 퇴근은 그대로 가능합니다
   - 응답이 AI 호출 때문에 **수 초~최대 15초** 걸릴 수 있습니다(동기 응답). 응답 대기 중 스켈레톤을 보여 주세요
@@ -132,7 +218,7 @@
 - 퇴근 완료 3일 이상 조건과 "할 일 0개인 주도 회고·메모·답변이 있으면 분석, 모두 없으면 `INSUFFICIENT_RECORDS`"는 그대로 적용합니다
 - **인사이트 목록** `GET /api/insights/weekly/list?sort=latest|oldest&page=0&size=20` 신규: `PUBLISHED`인 주만, 항목 `{insightId, weekStart, weekEnd, weekLabel, title, subtitle}`, 페이지 응답 `{items, page, size, totalElements, hasNext}`(필드 구성은 잠정). 항목 클릭은 `GET /api/insights/weekly?date=<weekStart>`
 - **홈 인사이트 카드**: 지난주 기준이 아니라 **가장 최근에 발행된 인사이트**입니다. 경로 `/api/insights/weekly/last-week` → `/api/insights/weekly/latest`(잠정), 응답에 `insightId`·`title`·`subtitle` 추가, 발행본이 없으면 `status: "NOT_PUBLISHED"`
-- 인사이트 상세의 강점 항목에 **`competencyCode`**(역량 코드), 개선 항목에 **`starPart`**(`S`/`T`/`A`/`R`)가 추가됩니다(필드명 잠정). 역량 정의는 `GET /api/meta/profile-options`의 `description`으로 이미 내려갑니다
+- 인사이트 상세의 강점 항목에 **`competencyCode`**(역량 코드), 개선 항목에 **`starPart`**(`S`/`T`/`A`/`R`)가 추가됩니다(필드명 잠정, **→ 2026-11-29에 `starPart`는 삭제됨**). 역량 정의는 `GET /api/meta/profile-options`의 `description`으로 이미 내려갑니다
 - **성장 레벨**: 퇴근 완료한 날이 하루 늘 때마다 +1, **9 다음은 1로 순환**합니다. 레벨이 내려갈 수 있습니다(9 → 1) ⚠️. 이미지 매핑은 그대로 `level` 숫자로
 - **역량 선택 개수 제한**: 공통 역량 **1~3개**, 희망 직군 역량 **2~5개**. 초과·미달은 `400 INVALID_COMPETENCY_SELECTION`. `profile-options`의 `selectionRules`에 `commonMax`(3), `jobMax`(5)가 추가됩니다
 - 성별 선택지(남성/여성/기타), 재직 직군에 "기타" 없음, 아카이브 "기록 있음" = 임시저장 버튼을 누른 날 + 퇴근 완료한 날은 현재와 같습니다
@@ -483,7 +569,7 @@
   - 로컬(`local` 프로파일) 서버는 `Secure=false; SameSite=Lax`로 완화되어 있어 http로도 테스트 가능하지만, 배포 서버는 `Secure=true; SameSite=None`이라 **반드시 https** 환경에서만 쿠키가 전달됨
 
 **⚠️ 아직 확정 안 된 부분**
-- **CORS 허용 도메인이 아직 설정되지 않았습니다(NOTICE-018 대기).** 프론트 배포 도메인(및 로컬 개발 포트)을 알려주셔야 실제로 cross-origin 요청이 통과합니다 — 그 전까지는 같은 origin이 아니면 브라우저에서 차단됩니다
+- **(변경됨 → 2026-11-24 `feature/cors`: 로컬 `http://localhost:5173` 허용 완료)** ~~CORS 허용 도메인이 아직 설정되지 않았습니다(NOTICE-018 대기).~~ 프론트 배포 도메인(및 로컬 개발 포트)을 알려주셔야 실제로 cross-origin 요청이 통과합니다 — 그 전까지는 같은 origin이 아니면 브라우저에서 차단됩니다
 - 구글 OAuth `redirect_uri`(프론트가 구글 로그인 후 리다이렉트되는 주소)도 프론트 주소가 확정되어야 백엔드 `.env`/구글 콘솔에 맞춰 등록됩니다
 
 **프론트 조치**

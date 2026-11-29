@@ -55,8 +55,7 @@ export default function AppLayout() {
       </aside>
 
       <div className="min-w-0 flex-1">
-        {/* 상단 바: 화면 이름(왼쪽) + 알림 종 아이콘(오른쪽, 시안 x1335~1359 → 오른쪽 여백 81px).
-            알림은 아직 mock 이다(NotificationBell 참고). */}
+        {/* 상단 바: 화면 이름(왼쪽) + 알림 종 아이콘(오른쪽, 시안 x1335~1359 → 오른쪽 여백 81px) */}
         <header className="flex h-[82px] items-center justify-between bg-white pr-[81px] pl-2xl">
           <h1 className="text-h3 font-semibold">{currentMenu?.label}</h1>
           <NotificationBell />

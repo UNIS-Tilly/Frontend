@@ -1,61 +1,44 @@
 import { useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { useCloseOnOutside } from '../hooks/useCloseOnOutside'
+import { useNotifications } from '../hooks/useNotifications'
+import { formatTimeAgo } from '../lib/date'
 import type { AppNotification } from '../types/notification'
 
-// MOCK: 알림은 나중에 구현하기로 했다(2026-11-26, 백엔드 알림 API 없음).
-// 지금은 시안(docs/design/screens/1-home/1-7-home-notification.svg)의 예시 알림을 그대로 보여 주고,
-// "읽음" 처리도 서버 없이 이 화면 안에서만 바뀐다. 새로고침하면 처음 상태로 돌아간다.
-const MOCK_NOTIFICATIONS: AppNotification[] = [
-  {
-    id: 1,
-    title: '마감이 곧 다가와요',
-    body: '‘주간 회의 자료 수집 및 자료 정리’가\n오늘 11:00에 마감이에요.',
-    timeLabel: '방금 전',
-    read: false,
-  },
-  {
-    id: 2,
-    title: '주간 인사이트가 도착했어요',
-    body: '11월 2주차 분석 결과를 확인하고\n다음 주 행동을 골라 보세요.',
-    timeLabel: '1시간 전',
-    read: false,
-  },
-  {
-    id: 3,
-    title: '오늘 기록을 아직 남기지 않았어요',
-    body: '퇴근 전 5분만 투자해 오늘의 경험을 기록해 볼까요?',
-    timeLabel: '어제',
-    read: true,
-  },
-  {
-    id: 4,
-    title: '새싹이 자라고 있어요',
-    body: '기록이 쌓여 흙에서 새싹 단계에\n한 걸음 가까워졌어요.',
-    timeLabel: '2일 전',
-    read: true,
-  },
-]
-
 // 상단 바 오른쪽의 종 아이콘 + 누르면 열리는 알림 패널.
+// 시안: docs/design/screens/1-home/1-7-home-notification.svg
 // 패널 위치는 시안 기준: 화면 위에서 70px, 오른쪽에서 56px (상단 바와 살짝 겹친다)
 export default function NotificationBell() {
+  const navigate = useNavigate()
   const [open, setOpen] = useState(false)
-  const [notifications, setNotifications] = useState(MOCK_NOTIFICATIONS)
   const containerRef = useRef<HTMLDivElement>(null)
   useCloseOnOutside(containerRef, open, () => setOpen(false))
 
-  const unreadCount = notifications.filter((notification) => !notification.read).length
+  const { unread, list, readOne, readAll } = useNotifications(open)
+  // 개수를 아직 못 받았거나 실패하면 0으로 보고 배지를 숨긴다. (알림 때문에 화면을 방해하지 않는다)
+  const unreadCount = unread.data?.unreadCount ?? 0
+  const actionError = readAll.error ?? readOne.error
 
-  function markAsRead(id: number) {
-    setNotifications((current) =>
-      current.map((notification) =>
-        notification.id === id ? { ...notification, read: true } : notification,
-      ),
-    )
+  function toggle() {
+    if (!open) {
+      void unread.refetch() // 목록과 배지 숫자가 어긋나지 않게 열 때 같이 새로 받는다
+      readOne.reset() // 지난번 오류 문구는 지운다
+      readAll.reset()
+    }
+    setOpen(!open)
   }
 
-  function markAllAsRead() {
-    setNotifications((current) => current.map((notification) => ({ ...notification, read: true })))
+  // 알림을 누르면: 읽음 처리 → 알림이 가리키는 화면으로 이동
+  function handleSelect(notification: AppNotification) {
+    if (!notification.read) readOne.mutate(notification.id)
+
+    const { target } = notification
+    if (!target) return
+    setOpen(false)
+    // TODO(기록·인사이트 화면을 만들 때): 넘겨준 date / insightId 를 읽어 해당 날짜·리포트를 연다.
+    if (target.type === 'TASK') navigate('/', { state: { date: target.date } })
+    else if (target.type === 'RECORD') navigate('/record', { state: { date: target.date } })
+    else navigate('/insights', { state: { insightId: target.id, date: target.date } })
   }
 
   return (
@@ -64,7 +47,7 @@ export default function NotificationBell() {
         type="button"
         aria-label={unreadCount > 0 ? `알림 (안 읽은 알림 ${unreadCount}개)` : '알림'}
         aria-expanded={open}
-        onClick={() => setOpen((current) => !current)}
+        onClick={toggle}
         className="grid size-6 cursor-pointer place-items-center text-black-500"
       >
         <BellIcon hasUnread={unreadCount > 0} />
@@ -73,9 +56,10 @@ export default function NotificationBell() {
       {open && (
         <section
           aria-label="알림"
-          className="fixed top-[70px] right-3xl z-40 w-[400px] overflow-hidden rounded-m bg-white shadow-panel"
+          // 알림이 많으면 화면 아래 24px 를 남기고 목록만 스크롤한다 (시안은 4개라 스크롤 상태가 없다)
+          className="fixed top-[70px] right-3xl z-40 flex max-h-[calc(100vh-94px)] w-[400px] flex-col overflow-hidden rounded-m bg-white shadow-panel"
         >
-          <div className="flex h-[61px] items-center justify-between px-l">
+          <div className="flex h-[61px] shrink-0 items-center justify-between px-l">
             <div className="flex items-center gap-2xs">
               <h2 className="text-h3 font-semibold text-black-500">알림</h2>
               {unreadCount > 0 && (
@@ -86,43 +70,74 @@ export default function NotificationBell() {
             </div>
             <button
               type="button"
-              onClick={markAllAsRead}
-              className="cursor-pointer text-body2 text-primary-600"
+              onClick={() => readAll.mutate()}
+              disabled={readAll.isPending}
+              className="cursor-pointer text-body2 text-primary-600 disabled:cursor-default"
             >
               모두 읽음
             </button>
           </div>
 
-          <ul>
-            {notifications.map((notification) => (
-              <li key={notification.id}>
-                {/* 안 읽은 알림은 흰 배경 + 파란 점, 읽은 알림은 회색 배경 (디자이너 전언) */}
-                <button
-                  type="button"
-                  onClick={() => markAsRead(notification.id)}
-                  className={`flex w-full cursor-pointer items-start justify-between px-l py-m text-left ${
-                    notification.read ? 'bg-gray-100' : 'bg-white'
-                  }`}
-                >
-                  <div>
-                    <p className="text-body2 text-black-500">{notification.title}</p>
-                    <p className="mt-2xs text-body3 whitespace-pre-line text-black-300">
-                      {notification.body}
-                    </p>
-                    <p className="mt-2xs text-caption font-normal text-gray-500">
-                      {notification.timeLabel}
-                    </p>
-                  </div>
-                  {!notification.read && (
-                    <span
-                      aria-label="안 읽음"
-                      className="mt-xs size-2 shrink-0 rounded-full bg-primary-500"
-                    />
-                  )}
-                </button>
-              </li>
-            ))}
-          </ul>
+          {/* 읽음 처리 실패 문구 (시안에 없는 상태) */}
+          {actionError && (
+            <p role="alert" className="shrink-0 px-l pb-xs text-body3 text-danger">
+              {actionError.message}
+            </p>
+          )}
+
+          {/* 목록 / 불러오는 중 / 실패 / 빈 상태. 시안에는 목록만 있어서 나머지 문구는 임시다 */}
+          {!list.data && list.isError && (
+            <div className="flex flex-col items-center gap-xs px-l py-2xl text-center">
+              <p className="text-body3 text-black-300">{list.error.message}</p>
+              <button
+                type="button"
+                onClick={() => void list.refetch()}
+                className="cursor-pointer text-body3 text-primary-600 underline"
+              >
+                다시 시도
+              </button>
+            </div>
+          )}
+          {!list.data && !list.isError && (
+            <p className="px-l py-2xl text-center text-body3 text-black-300">
+              알림을 불러오는 중이에요…
+            </p>
+          )}
+          {list.data && list.data.items.length === 0 && (
+            <p className="px-l py-2xl text-center text-body3 text-black-300">알림이 없어요.</p>
+          )}
+          {list.data && list.data.items.length > 0 && (
+            <ul className="overflow-y-auto">
+              {list.data.items.map((notification) => (
+                <li key={notification.id}>
+                  {/* 안 읽은 알림은 흰 배경 + 파란 점, 읽은 알림은 회색 배경 (디자이너 전언) */}
+                  <button
+                    type="button"
+                    onClick={() => handleSelect(notification)}
+                    className={`flex w-full cursor-pointer items-start justify-between gap-s px-l py-m text-left ${
+                      notification.read ? 'bg-gray-100' : 'bg-white'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <p className="text-body2 text-black-500">{notification.title}</p>
+                      <p className="mt-2xs text-body3 break-keep text-black-300">
+                        {notification.body}
+                      </p>
+                      <p className="mt-2xs text-caption font-normal text-gray-500">
+                        {formatTimeAgo(notification.createdAt)}
+                      </p>
+                    </div>
+                    {!notification.read && (
+                      <span
+                        aria-label="안 읽음"
+                        className="mt-xs size-2 shrink-0 rounded-full bg-primary-500"
+                      />
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       )}
     </div>
