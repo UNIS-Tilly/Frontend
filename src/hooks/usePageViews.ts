@@ -16,7 +16,7 @@ export function usePageViews() {
   const path = isReport ? '/insights/report' : pathname
 
   // 세지 않는 경우: 로그인 확인 중, 로그인 없이 안쪽 화면에 온 경우(바로 /login 으로 이동),
-  // 구글 로그인 콜백(화면이 아니라 처리 단계)
+  // 구글 로그인 콜백(화면이 아니라 처리 단계이고, 주소의 로그인 code 가 나가면 안 되므로 태그도 불러오지 않는다)
   const visible =
     !pathname.startsWith('/auth/') &&
     (status === 'authenticated' ||
