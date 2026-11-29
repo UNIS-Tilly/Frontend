@@ -5,3 +5,5 @@ export const EXAMPLE_MEMO =
 
 export const EXAMPLE_REFLECTION =
   '오늘은 온보딩 플로우 화면을 재설계하면서 신규 사용자가 어느 단계에서 가장 헷갈릴지 고민했다.'
+
+export const EXAMPLE_ANSWER = '온보딩 플로우를 단계별로 나누는 작업에 가장 몰입했다.'

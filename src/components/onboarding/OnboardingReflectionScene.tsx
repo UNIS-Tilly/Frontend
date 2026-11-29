@@ -9,7 +9,7 @@ import { click, moveCursor, typeText, type CursorState } from './sceneSteps'
 
 type State = {
   cursor: CursorState
-  scrolled: boolean
+  scroll: 'top' | 'reflection'
   highlight: boolean
   focused: boolean
   reflection: string
@@ -17,7 +17,7 @@ type State = {
 
 const INITIAL: State = {
   cursor: { x: 1060, y: 480, pressed: false },
-  scrolled: false,
+  scroll: 'top',
   highlight: false,
   focused: false,
   reflection: '',
@@ -25,7 +25,7 @@ const INITIAL: State = {
 
 // 시간표 (밀리초). 좌표는 1440×900 화면 기준
 const STEPS: SceneStep<State>[] = [
-  { at: 900, change: { scrolled: true } },
+  { at: 900, change: { scroll: 'reflection' } },
   { at: 1900, change: { highlight: true } },
   moveCursor(2500, 990, 300),
   ...click<State>(3150, 990, 300, { focused: true }),
@@ -40,7 +40,7 @@ export default function OnboardingReflectionScene() {
     <OnboardingStage menu="기록" cursor={scene.cursor}>
       <OnboardingRecordScreen
         memo={EXAMPLE_MEMO}
-        scrolled={scene.scrolled}
+        scroll={scene.scroll}
         reflection={scene.reflection}
         reflectionFocused={scene.focused}
         highlightReflection={scene.highlight}

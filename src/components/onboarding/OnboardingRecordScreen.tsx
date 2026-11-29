@@ -25,27 +25,35 @@ const QUESTIONS: RecordQuestion[] = [
   '다음에도 실천해 보고 싶은 것은 무엇인가요?',
 ].map((text, index) => ({ id: -1 - index, order: index + 1, text, answer: null, skipped: false }))
 
-// 하루 회고가 맨 위에 오도록 카드 안의 내용을 올리는 높이 (1440×900 화면 기준)
-const SCROLL_TO_REFLECTION = 684
+// 각 영역이 맨 위에 오도록 카드 안의 내용을 올리는 높이 (1440×900 화면 기준)
+const SCROLL = { top: 0, reflection: 684, question: 926 }
 
 type Props = {
   memo: string // 첫 번째 업무의 메모
   memoFocused?: boolean
   highlightMemo?: boolean // 첫 번째 업무에 강조 테두리
-  scrolled?: boolean // 아래(하루 회고)로 내려간 상태
+  scroll?: keyof typeof SCROLL // 어디까지 내려갔는지
   reflection?: string
   reflectionFocused?: boolean
   highlightReflection?: boolean
+  answer?: string // 첫 번째 확장 질문의 답
+  answerFocused?: boolean
+  highlightQuestion?: boolean
+  questionStep?: 1 | 2 // 보고 있는 질문 번호
 }
 
 export default function OnboardingRecordScreen({
   memo,
   memoFocused = false,
   highlightMemo = false,
-  scrolled = false,
+  scroll = 'top',
   reflection = '',
   reflectionFocused = false,
   highlightReflection = false,
+  answer = '',
+  answerFocused = false,
+  highlightQuestion = false,
+  questionStep = 1,
 }: Props) {
   return (
     <div className="flex items-start gap-l pt-xl pr-5xl pl-xl">
@@ -57,7 +65,7 @@ export default function OnboardingRecordScreen({
       <div className="h-[766px] min-w-0 flex-1 overflow-hidden rounded-m bg-white px-xl">
         <div
           className="pt-l pb-l transition-transform duration-700 ease-in-out"
-          style={{ transform: `translateY(-${scrolled ? SCROLL_TO_REFLECTION : 0}px)` }}
+          style={{ transform: `translateY(-${SCROLL[scroll]}px)` }}
         >
           <DateHeader date={DAY} onChange={() => {}} />
 
@@ -107,10 +115,19 @@ export default function OnboardingRecordScreen({
               질문에 답하며 오늘 하루를 돌아볼 수 있어요.
             </p>
           </div>
-          <div className="mt-l mr-2xs">
+          {/* 실제 질문 카드를 그대로 쓴다. 누를 수 없는 그림이라 "입력 중" 테두리는 바깥에서 입힌다 */}
+          <div
+            className={`relative mt-l mr-2xs ${answerFocused ? '[&_textarea]:border-primary-500' : ''}`}
+          >
+            <OnboardingHighlight show={highlightQuestion} />
+            {/* key: 질문 번호가 바뀌면 카드를 새로 만든다. 카드는 처음 열 때 답이 없는 첫 질문을 보여 준다 */}
             <QuestionCards
+              key={questionStep}
               questions={QUESTIONS}
-              answerOf={() => ({ answer: '', skipped: false })}
+              answerOf={(question) => ({
+                answer: question.order === 1 ? answer : '',
+                skipped: false,
+              })}
               onChange={() => {}}
               readOnly={false}
             />

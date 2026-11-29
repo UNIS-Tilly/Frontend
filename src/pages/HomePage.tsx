@@ -1,11 +1,21 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState, type ComponentType } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import Calendar from '../components/Calendar'
 import LevelCard from '../components/LevelCard'
-import OnboardingModal from '../components/onboarding/OnboardingModal'
 import RecommendedActionCard from '../components/RecommendedActionCard'
 import TaskChecklist from '../components/TaskChecklist'
 import { getTodayInSeoul } from '../lib/date'
+
+// 안내 팝업은 가입 직후 한 번만 쓰여서, 필요할 때 따로 내려받는다(lazy). 그만큼 평소 첫 화면이 가벼워진다.
+// 내려받기에 실패해도(인터넷 끊김 등) 홈은 그대로 써야 하므로, 그때는 팝업만 건너뛴다.
+type OnboardingProps = { onClose: () => void }
+// <ComponentType<...>>: 진짜 팝업과 "건너뛰기" 둘 다 이 props 를 받는 컴포넌트라고 알려 준다.
+const OnboardingModal = lazy<ComponentType<OnboardingProps>>(() =>
+  import('../components/onboarding/OnboardingModal').catch(() => ({ default: SkipOnboarding })),
+)
+function SkipOnboarding(_props: OnboardingProps) {
+  return null
+}
 
 export default function HomePage() {
   // 화면 이동 정보(location.state)로 받는 것:
@@ -24,8 +34,10 @@ export default function HomePage() {
         initialDate={requestedDate ?? getTodayInSeoul()}
       />
       {state?.showOnboarding && (
-        // 닫으면 이동 정보를 지워서 다시 뜨지 않게 한다.
-        <OnboardingModal onClose={() => navigate('/', { replace: true, state: null })} />
+        // Suspense: 내려받는 동안에는 아무것도 보여 주지 않는다. 닫으면 이동 정보를 지워서 다시 뜨지 않게 한다.
+        <Suspense fallback={null}>
+          <OnboardingModal onClose={() => navigate('/', { replace: true, state: null })} />
+        </Suspense>
       )}
     </>
   )
