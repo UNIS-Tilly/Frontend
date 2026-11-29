@@ -133,7 +133,6 @@ export default function ArchiveDetail({ date }: { date: string }) {
       <WideButton
         className="mt-xl"
         disabled={!locked}
-        // TODO(인사이트 화면을 만들 때): ?date= 를 읽어 그 주의 리포트를 연다.
         onClick={() => navigate(`/insights?date=${date}`)}
       >
         인사이트 보러가기

@@ -1,16 +1,30 @@
-import PagePlaceholder from '../components/PagePlaceholder'
+import { useSearchParams } from 'react-router'
+import InsightBanner from '../components/InsightBanner'
+import InsightList from '../components/InsightList'
+import InsightReportView from '../components/InsightReportView'
 
+// 인사이트 화면. 주소에 날짜가 있으면(/insights?date=2026-11-02) 그 주의 리포트, 없으면 인사이트 홈이다.
 export default function InsightPage() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const requested = searchParams.get('date')
+
+  if (requested && /^\d{4}-\d{2}-\d{2}$/.test(requested)) {
+    return (
+      // key: 다른 주로 옮기면 화면을 새로 만들어, 앞 주의 상태가 섞이지 않게 한다.
+      <InsightReportView
+        key={requested}
+        date={requested}
+        // replace: 주를 넘길 때마다 "뒤로 가기" 기록이 쌓이지 않게 한다.
+        onChangeDate={(date) => setSearchParams({ date }, { replace: true })}
+      />
+    )
+  }
+
   return (
-    <PagePlaceholder
-      title="인사이트"
-      description="주간 분석 결과를 확인하는 화면"
-      todos={[
-        '인사이트 목록 (주 단위)',
-        '이번 주 업무 달성률 (꺾은선 그래프)',
-        '이번 주 강점 키워드 · 개선 키워드',
-        '다음 주 추천 행동 + 다음 주 체크리스트에 추가',
-      ]}
-    />
+    // 여백은 시안(1440px) 좌표 기준: 상단 바 아래 28, 왼쪽 40, 오른쪽 60, 카드 사이 29
+    <div className="flex flex-col gap-[29px] pt-[28px] pr-[60px] pb-3xl pl-2xl">
+      <InsightBanner />
+      <InsightList />
+    </div>
   )
 }
