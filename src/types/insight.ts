@@ -1,4 +1,4 @@
-// 백엔드 insight 패키지의 DTO와 모양을 맞춘다. (API_SPEC v0.5 9.4)
+// 백엔드 insight 패키지의 DTO와 모양을 맞춘다. (API_SPEC v0.5 9.4, 2026-11-29 문서)
 
 // GET /api/insights/weekly/latest — 홈 "이번 주 추천 행동" 카드용. 가장 최근에 발행된 인사이트 하나.
 export type LatestInsight = {

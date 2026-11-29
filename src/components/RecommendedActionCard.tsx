@@ -1,34 +1,67 @@
-import type { LatestInsight } from '../types/insight'
+import { Link } from 'react-router'
+import { useLatestInsight } from '../hooks/useLatestInsight'
 
-// MOCK: 2026-11-26 사용자 결정으로 지금은 시안(1-1 home)의 문구를 그대로 보여 준다.
-// 실제 API(GET /api/insights/weekly/latest)는 백엔드에 구현돼 있으니, 디자인·기획 답변
-// (보여 줄 개수, 인사이트가 없을 때 화면, 카드 이름)이 오면 useQuery 로 바꾸고 로딩·실패·빈 상태를 붙인다.
-const MOCK_LATEST_INSIGHT: LatestInsight = {
-  status: 'PUBLISHED',
-  insightId: 1,
-  weekStart: '2026-11-02',
-  weekEnd: '2026-11-08',
-  weekLabel: '11월 2주차',
-  title: null,
-  subtitle: null,
-  actions: [{ text: '조사 업무를 시작하기 전에 비교 기준을 먼저 정의해 보기' }],
-}
-
-// 홈 왼쪽 칸, 캘린더 아래의 "이번 주 추천 행동" 카드 (시안 312×98)
+// 홈 왼쪽 칸, 캘린더 아래의 "이번 주 추천 행동" 카드 (시안 312×98).
+// 가장 최근에 발행된 인사이트의 추천 행동을 보여 주기만 한다. 할 일로 추가하는 기능은 없다(백엔드 D-147).
 export default function RecommendedActionCard() {
-  // 시안에는 추천 행동이 1개만 보여서 첫 번째 것만 쓴다. (서버는 최대 2개를 준다)
-  const action = MOCK_LATEST_INSIGHT.actions[0]
-
   return (
     <section className="w-[312px] rounded-m bg-white py-s pr-m pl-m">
       <h2 className="flex items-center gap-2xs text-body2 font-semibold text-primary-500">
         <LightBulbIcon />
         이번 주 추천 행동
       </h2>
-      {/* 시안은 본문이 제목 줄보다 16px 더 안쪽에서 시작한다.
-          break-keep: 한글 단어 중간에서 줄이 끊기지 않게 한다(시안처럼 "…먼저 / 정의해 보기") */}
-      <p className="mt-2xs pl-m text-body3 break-keep text-black-500">{action.text}</p>
+      {/* 시안은 본문이 제목 줄보다 16px 더 안쪽에서 시작한다 */}
+      <div className="mt-2xs pl-m">
+        <CardBody />
+      </div>
     </section>
+  )
+}
+
+// 제목 아래 내용: 추천 행동 / 불러오는 중 / 실패 / 발행본 없음. 시안에는 추천 행동이 있는 모습만 있다.
+function CardBody() {
+  const latest = useLatestInsight()
+
+  if (latest.data) {
+    // 시안에 1개만 보여서 첫 번째 것만 쓴다. (서버는 최대 2개를 준다. 2026-11-30 결정)
+    const action = latest.data.actions[0]
+    if (action) {
+      // break-keep: 한글 단어 중간에서 줄이 끊기지 않게 한다
+      return <p className="text-body3 break-keep text-black-500">{action.text}</p>
+    }
+    // 발행된 인사이트가 없는 상태(NOT_PUBLISHED, actions 빈 배열). 문구는 API_SPEC 9.4
+    return (
+      <>
+        <p className="text-body3 break-keep text-black-300">
+          아직 분석된 내용이 없어요. 분석 요청하기를 눌러주세요.
+        </p>
+        <Link to="/insights" className="text-body3 text-primary-600 underline">
+          분석 요청하기
+        </Link>
+      </>
+    )
+  }
+
+  if (latest.isError) {
+    return (
+      <>
+        <p className="text-body3 break-keep text-black-300">{latest.error.message}</p>
+        <button
+          type="button"
+          onClick={() => void latest.refetch()}
+          className="cursor-pointer text-body3 text-primary-600 underline"
+        >
+          다시 시도
+        </button>
+      </>
+    )
+  }
+
+  return (
+    <div
+      className="h-[22px] w-full animate-pulse rounded-s bg-gray-200"
+      aria-label="추천 행동을 불러오는 중"
+    />
   )
 }
 
