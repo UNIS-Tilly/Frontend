@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import logoUrl from '../assets/logo.svg'
-import { ArchiveIcon, HomeIcon, InsightIcon, RecordIcon, SettingsIcon } from './MenuIcons'
-import { BellIcon } from './NotificationBell'
+import logoUrl from '../../assets/logo.svg'
+import { ArchiveIcon, HomeIcon, InsightIcon, RecordIcon, SettingsIcon } from '../MenuIcons'
+import { BellIcon } from '../NotificationBell'
+import type { CursorState } from './sceneSteps'
 
 // 예시 화면은 시안과 같은 1440×900 으로 그린 뒤 팝업 크기에 맞춰 통째로 줄인다.
 const SCREEN_WIDTH = 1440
@@ -14,12 +15,6 @@ const MENUS = [
   { label: '인사이트', Icon: InsightIcon },
   { label: '환경 설정', Icon: SettingsIcon },
 ]
-
-export type CursorState = {
-  x: number // 1440×900 화면 안의 좌표
-  y: number
-  pressed: boolean // 누르는 순간 (동그란 표시)
-}
 
 type Props = {
   menu: string // 선택돼 보일 메뉴 이름 (상단 바 제목으로도 쓴다)

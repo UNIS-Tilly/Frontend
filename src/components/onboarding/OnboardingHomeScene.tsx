@@ -1,11 +1,12 @@
-import { useScene, type SceneStep } from '../hooks/useScene'
-import type { Task } from '../types/task'
-import Calendar from './Calendar'
-import { LevelCardFrame, LevelContent } from './LevelCard'
-import OnboardingStage, { type CursorState } from './OnboardingStage'
+import { useScene, type SceneStep } from '../../hooks/useScene'
+import type { Task } from '../../types/task'
+import Calendar from '../Calendar'
+import { LevelCardFrame, LevelContent } from '../LevelCard'
+import { RecommendedActionFrame } from '../RecommendedActionCard'
+import TaskItem from '../TaskItem'
+import OnboardingStage from './OnboardingStage'
 import OnboardingTaskModal, { type OpenList } from './OnboardingTaskModal'
-import { RecommendedActionFrame } from './RecommendedActionCard'
-import TaskItem from './TaskItem'
+import { click, moveCursor, typeText, type CursorState } from './sceneSteps'
 
 // 온보딩 1번 장면: 홈에서 할 일을 추가한다.
 // 참고 영상: 기획이 준 화면 녹화(할 일 추가). 서버를 부르지 않고 아래 예시 데이터만 쓴다.
@@ -63,53 +64,36 @@ const INITIAL: State = {
   added: false,
 }
 
-// 커서를 옮긴다
-const move = (at: number, x: number, y: number): SceneStep<State> => ({
-  at,
-  change: { cursor: { x, y, pressed: false } },
-})
-// 커서가 (x, y)에서 누르고, 그 순간 change 가 일어난다
-const click = (at: number, x: number, y: number, change: Partial<State>): SceneStep<State>[] => [
-  { at, change: { cursor: { x, y, pressed: true } } },
-  { at: at + 150, change: { ...change, cursor: { x, y, pressed: false } } },
-]
-// 한 글자씩 입력한다
-const type = (at: number, text: string): SceneStep<State>[] =>
-  [...text].map((_, index) => ({
-    at: at + index * 90,
-    change: { title: text.slice(0, index + 1) },
-  }))
-
 // 시간표 (밀리초). 좌표는 1440×900 화면 기준
 const STEPS: SceneStep<State>[] = [
-  move(400, 752, 750),
-  ...click(800, 752, 750, { modalOpen: true }),
-  move(1200, 720, 377),
-  ...click(1550, 720, 377, { titleFocused: true }),
-  ...type(1850, NEW_TASK.title),
-  move(2900, 720, 483),
-  ...click(3250, 720, 483, { titleFocused: false, calendarDate: DAY }),
-  move(3650, 766, 553),
-  ...click(4000, 766, 553, { calendarDate: '2026-12-01' }),
-  move(4350, 609, 639),
-  ...click(4700, 609, 639, { calendarDate: null, date: '2026-12-01' }),
-  move(5000, 556, 547),
-  ...click(5300, 556, 547, { openList: 'amPm' }),
-  move(5550, 556, 608),
-  ...click(5850, 556, 608, { openList: null, amPm: true }),
-  move(6100, 710, 547),
-  ...click(6400, 710, 547, { openList: 'hour' }),
+  moveCursor(400, 752, 750),
+  ...click<State>(800, 752, 750, { modalOpen: true }),
+  moveCursor(1200, 720, 377),
+  ...click<State>(1550, 720, 377, { titleFocused: true }),
+  ...typeText<State>(1850, NEW_TASK.title, (title) => ({ title })),
+  moveCursor(2900, 720, 483),
+  ...click<State>(3250, 720, 483, { titleFocused: false, calendarDate: DAY }),
+  moveCursor(3650, 766, 553),
+  ...click<State>(4000, 766, 553, { calendarDate: '2026-12-01' }),
+  moveCursor(4350, 609, 639),
+  ...click<State>(4700, 609, 639, { calendarDate: null, date: '2026-12-01' }),
+  moveCursor(5000, 556, 547),
+  ...click<State>(5300, 556, 547, { openList: 'amPm' }),
+  moveCursor(5550, 556, 608),
+  ...click<State>(5850, 556, 608, { openList: null, amPm: true }),
+  moveCursor(6100, 710, 547),
+  ...click<State>(6400, 710, 547, { openList: 'hour' }),
   { at: 6700, change: { scrolled: true } },
-  move(6900, 710, 793),
-  ...click(7250, 710, 793, { openList: null, hour: true, scrolled: false }),
-  move(7500, 874, 547),
-  ...click(7800, 874, 547, { openList: 'minute' }),
+  moveCursor(6900, 710, 793),
+  ...click<State>(7250, 710, 793, { openList: null, hour: true, scrolled: false }),
+  moveCursor(7500, 874, 547),
+  ...click<State>(7800, 874, 547, { openList: 'minute' }),
   { at: 8100, change: { scrolled: true } },
-  move(8300, 874, 747),
-  ...click(8650, 874, 747, { openList: null, minute: true, scrolled: false }),
-  move(8950, 880, 616),
-  ...click(9350, 880, 616, { modalOpen: false, added: true }),
-  move(9900, 1120, 520),
+  moveCursor(8300, 874, 747),
+  ...click<State>(8650, 874, 747, { openList: null, minute: true, scrolled: false }),
+  moveCursor(8950, 880, 616),
+  ...click<State>(9350, 880, 616, { modalOpen: false, added: true }),
+  moveCursor(9900, 1120, 520),
 ]
 const DURATION = 12000 // 마지막 모습을 잠시 보여 주고 처음부터 반복
 

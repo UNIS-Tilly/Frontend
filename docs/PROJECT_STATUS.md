@@ -161,6 +161,8 @@
 
 ## 7. 작업 로그
 
+- **2026-11-30 (온보딩 ② 2번 장면 업무 메모 + 폴더 정리) — 3~5번 장면 남음, 아직 머지하지 않음**: 사용자 확인으로 `components/onboarding/` 폴더를 만들어 온보딩 파일을 옮김. 새 파일 `OnboardingMemoScene`, `OnboardingRecordScreen`(기록 화면 그림, 3·4번 장면에서 이어 씀), `OnboardingHighlight`(강조 테두리), `sceneSteps.ts`(시간표 도우미, 1번 장면도 사용). 예시 데이터·움직임은 참고 영상(`…_1.mov`) 기준. 영상 5개는 `da865e3`에 커밋됨. 가짜 서버로 1·2번 장면 순서·좌표 확인, `lint`·`build` 통과.
+
 - **2026-11-30 (온보딩 안내 ① 팝업 틀 + 1번 장면) — 진행 중, 2~5번 장면을 만들기 전에는 머지하지 않음**: 브랜치 `feature/onboarding`. 기획이 준 화면 녹화 5개(`docs/design/_inbox/*.mov`, 아직 미커밋)는 **참고용**이고 애니메이션은 코드로 만든다(사용자 확인). 장면 순서: 할 일 추가(`제목 없음.mov`) → 업무 메모(`…_1.mov`) → 하루 회고(`(1)`) → 확장 질문(`(2)`) → 인사이트 리포트(`(3)`). 결정: ① 팝업을 키워 앱 화면 전체를 보여 줌 ② 5번 장면은 **실제 화면에 맞춤**(없어진 "다음 주 업무에 반영하기" 제외) ③ 2~5번 문구는 **임시**(기획 확인 필요, `OnboardingModal.tsx`) ④ **가입 직후 한 번**, X로 건너뛰기(저장 없이 화면 이동 정보 `showOnboarding`으로 처리). Claude가 정한 것: 장면 반복 재생, "동작 줄이기" 설정이면 마지막 모습만, 6번 장의 그림 자리는 시안대로 비움. 새 파일: `OnboardingModal`·`OnboardingStage`(예시 화면 틀·커서)·`OnboardingHomeScene`·`OnboardingTaskModal`, `hooks/useScene.ts`. 미리 보기: 홈에서 콘솔에 `history.replaceState({ ...history.state, usr: { showOnboarding: true } }, ''); location.reload()`. 가짜 서버로 가입→팝업, 6장 넘기기, 건너뛰기, 장면 순서와 좌표, 창 크기별 맞춤 확인, `lint`·`build` 통과.
 
 - **2026-11-30 (GA 수정 완료)**: 아래 발견한 문제를 사용자 확인 후 고침(`lib/analytics.ts`). 태그는 로그인 콜백에서 불러오지 않고 첫 화면 방문 때 불러옴, `config`는 기본값(첫 방문은 태그가 전송, 그다음 화면부터 직접), 이벤트마다 `page_location`·`debug_mode`(개발만). 실제 gtag.js + 전송 차단으로 로그인·가입·로그인 실패·새로고침 확인: **code·이메일 흔적 없음**, 로그인 실패 화면은 태그를 안 불러옴, 화면마다 방문 1번. 알려진 한계: 태그가 스스로 보내는 첫 방문·스크롤에는 `?date=`(날짜)가 남을 수 있고 DebugView에 안 뜸, 리포트를 새로고침해 들어오면 첫 방문은 `/insights`로 셈. **앞으로 주소(?뒤)에 개인정보·비밀값 금지.** **남은 확인(실제 GA)**: ID를 넣고 DebugView 수신, Network `collect`에 `code=` 없는지.
