@@ -20,3 +20,13 @@ export function toTimeString(amPm: string, hour: string, minute: string): string
   const hour24 = (Number(hour) % 12) + (amPm === 'PM' ? 12 : 0)
   return `${String(hour24).padStart(2, '0')}:${minute.padStart(2, '0')}`
 }
+
+// toTimeString 의 반대: '14:05' → 드롭다운 값 { amPm: 'PM', hour: '2', minute: '5' } (할 일 수정 때 칸 채우기)
+export function parseTimeString(time: string) {
+  const [hour24, minute] = time.split(':').map(Number)
+  return {
+    amPm: hour24 < 12 ? 'AM' : 'PM',
+    hour: String(hour24 % 12 || 12), // 0시와 12시는 "12시"로 보여 준다
+    minute: String(minute),
+  }
+}

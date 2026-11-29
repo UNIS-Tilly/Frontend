@@ -1,29 +1,54 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useCloseOnOutside } from '../hooks/useCloseOnOutside'
 import { useCreateTask } from '../hooks/useCreateTask'
-import { formatFullDate } from '../lib/date'
-import { AM_PM_OPTIONS, HOUR_OPTIONS, MINUTE_OPTIONS, toTimeString } from '../lib/time'
+import { useUpdateTask } from '../hooks/useUpdateTask'
+import { formatFullDate, getDatePart } from '../lib/date'
+import {
+  AM_PM_OPTIONS,
+  HOUR_OPTIONS,
+  MINUTE_OPTIONS,
+  parseTimeString,
+  toTimeString,
+} from '../lib/time'
+import type { Task } from '../types/task'
 import Calendar from './Calendar'
 import Dropdown from './Dropdown'
 
 type Props = {
   // 할 일을 넣을 날짜(배정일). 홈에서 보고 있는 날짜가 그대로 들어간다. (2026-11-24 결정)
   assignedDate: string
+  // 넘기면 "수정"이다. 그 할 일의 내용을 칸에 채워서 열고, 저장하면 그 할 일을 고친다.
+  task?: Task
   onClose: () => void
 }
 
 const TITLE_MAX_LENGTH = 20 // 백엔드 규칙: 앞뒤 공백 제거 후 1~20자
 
-// 할 일 추가 모달. 시안: docs/design/screens/1-home/1-3 ~ 1-6 (카드 520×438)
+// 할 일 추가 모달. ⋮ 메뉴의 "수정"도 같은 모달을 제목·버튼 문구까지 그대로 쓴다. (2026-11-30 결정)
+// 시안: docs/design/screens/1-home/1-3 ~ 1-6 (카드 520×438)
 // 시안에 모달 뒤 어두운 배경이 없어서, 그림자만 있는 카드를 화면 가운데에 띄운다.
-export default function AddTaskModal({ assignedDate, onClose }: Props) {
-  const [title, setTitle] = useState('')
-  const [dueDay, setDueDay] = useState<string | null>(null) // 마감 날짜 'YYYY-MM-DD'
-  const [amPm, setAmPm] = useState<string | null>(null)
-  const [hour, setHour] = useState<string | null>(null)
-  const [minute, setMinute] = useState<string | null>(null)
+export default function AddTaskModal({ assignedDate, task, onClose }: Props) {
+  // useState 의 처음 값은 모달이 열릴 때 한 번만 쓰인다. 수정이면 기존 값, 추가면 빈 칸에서 시작한다.
+  const initialTime = task?.dueDate ? parseTimeString(task.dueDate.slice(11, 16)) : null
+  const [title, setTitle] = useState(task?.title ?? '')
+  const [dueDay, setDueDay] = useState<string | null>(
+    task?.dueDate ? getDatePart(task.dueDate) : null,
+  ) // 마감 날짜 'YYYY-MM-DD'
+  const [amPm, setAmPm] = useState<string | null>(initialTime?.amPm ?? null)
+  const [hour, setHour] = useState<string | null>(initialTime?.hour ?? null)
+  const [minute, setMinute] = useState<string | null>(initialTime?.minute ?? null)
+
+  // 화면은 5분 단위만 고를 수 있지만, 서버에는 다른 분(예: 33분)이 저장돼 있을 수 있어 그 값은 목록에 더해 보여 준다.
+  const minuteOptions =
+    !initialTime || MINUTE_OPTIONS.some((option) => option.value === initialTime.minute)
+      ? MINUTE_OPTIONS
+      : [...MINUTE_OPTIONS, { value: initialTime.minute, label: `${initialTime.minute}분` }].sort(
+          (a, b) => Number(a.value) - Number(b.value),
+        )
 
   const createTask = useCreateTask()
+  const updateTask = useUpdateTask()
+  const saving = task ? updateTask : createTask // 지금 쓰는 요청의 진행 중·실패 상태
 
   // 마감 기한은 선택이다. 다만 서버는 시간까지 있어야 받으므로(날짜만 보내면 400),
   // 날짜·오전/오후·시·분 네 칸을 "모두 비우거나, 모두 채워야" 추가할 수 있다.
@@ -33,7 +58,7 @@ export default function AddTaskModal({ assignedDate, onClose }: Props) {
 
   // 디자이너 전언: 할 일을 입력하기 전에는 버튼이 회색으로 막혀 있어야 한다.
   const canSubmit =
-    title.trim().length > 0 && (deadlineEmpty || deadlineComplete) && !createTask.isPending
+    title.trim().length > 0 && (deadlineEmpty || deadlineComplete) && !saving.isPending
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault() // 폼 기본 동작(페이지 새로고침)을 막는다
@@ -42,7 +67,18 @@ export default function AddTaskModal({ assignedDate, onClose }: Props) {
     const dueDate =
       dueDay && amPm && hour && minute ? `${dueDay}T${toTimeString(amPm, hour, minute)}` : undefined
 
-    createTask.mutate({ title: title.trim(), date: assignedDate, dueDate }, { onSuccess: onClose })
+    if (task) {
+      // 수정: 배정일은 바꾸지 않는다. dueDate 가 undefined 면 요청에서 빠져 서버 값이 유지된다.
+      updateTask.mutate(
+        { taskId: task.id, request: { title: title.trim(), dueDate } },
+        { onSuccess: onClose },
+      )
+    } else {
+      createTask.mutate(
+        { title: title.trim(), date: assignedDate, dueDate },
+        { onSuccess: onClose },
+      )
+    }
   }
 
   return (
@@ -106,7 +142,7 @@ export default function AddTaskModal({ assignedDate, onClose }: Props) {
           />
           <Dropdown
             placeholder="분"
-            options={MINUTE_OPTIONS}
+            options={minuteOptions}
             value={minute}
             onChange={setMinute}
             scrollable
@@ -114,10 +150,10 @@ export default function AddTaskModal({ assignedDate, onClose }: Props) {
           />
         </div>
 
-        {/* 추가 실패 시 서버 문구 (예: 그날 할 일 20개 초과). 시안에 없는 상태라 입력창 오류 글자 모양(12px 빨강)을 쓴다 */}
-        {createTask.isError && (
+        {/* 저장 실패 시 서버 문구 (예: 그날 할 일 20개 초과, 잠긴 주). 시안에 없는 상태라 입력창 오류 글자 모양(12px 빨강)을 쓴다 */}
+        {saving.isError && (
           <p role="alert" className="mt-m text-caption text-red-500">
-            {createTask.error.message}
+            {saving.error.message}
           </p>
         )}
 

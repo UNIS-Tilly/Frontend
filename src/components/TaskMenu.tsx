@@ -3,6 +3,7 @@ import { useCloseOnOutside } from '../hooks/useCloseOnOutside'
 
 type Props = {
   taskTitle: string
+  onEdit: () => void
   onMoveToTomorrow: () => void
   onDelete: () => void
 }
@@ -10,7 +11,7 @@ type Props = {
 // 할 일 한 줄 오른쪽의 ⋮ 버튼과, 누르면 열리는 메뉴(수정 / 내일 하기 / 삭제).
 // 시안: docs/design/screens/1-home/popover-task-menu.svg (158×125)
 // 메뉴 위치는 피그마 1-2 home-popover 캡처 기준: ⋮ 아래로 12px, 오른쪽 끝은 ⋮보다 4px 안쪽.
-export default function TaskMenu({ taskTitle, onMoveToTomorrow, onDelete }: Props) {
+export default function TaskMenu({ taskTitle, onEdit, onMoveToTomorrow, onDelete }: Props) {
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -41,12 +42,11 @@ export default function TaskMenu({ taskTitle, onMoveToTomorrow, onDelete }: Prop
           role="menu"
           className="absolute top-full right-2xs z-10 mt-s flex w-[158px] flex-col overflow-hidden rounded-m border border-gray-400 bg-white text-body2 shadow-popover"
         >
-          {/* TODO(할 일 추가 모달을 만들 때): "수정"은 같은 모달을 수정 모드로 열어 연결한다. 지금은 눌러도 동작하지 않는다. */}
           <button
             type="button"
             role="menuitem"
-            disabled
-            className="h-[38px] border-b border-gray-300 text-black-500"
+            onClick={() => select(onEdit)}
+            className="h-[38px] cursor-pointer border-b border-gray-300 text-black-500"
           >
             수정
           </button>

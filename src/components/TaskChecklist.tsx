@@ -23,6 +23,8 @@ export default function TaskChecklist({ selectedDate }: Props) {
 
   // 할 일 추가 모달이 열려 있는지
   const [addModalOpen, setAddModalOpen] = useState(false)
+  // ⋮ → "수정"으로 고치는 중인 할 일. null 이면 수정 모달이 닫혀 있다.
+  const [editingTask, setEditingTask] = useState<Task | null>(null)
 
   function handleToggle(task: Task, completed: boolean) {
     setActionError(null)
@@ -105,6 +107,7 @@ export default function TaskChecklist({ selectedDate }: Props) {
               key={task.id}
               task={task}
               onToggle={handleToggle}
+              onEdit={setEditingTask}
               onMoveToTomorrow={handleMoveToTomorrow}
               onDelete={handleDelete}
             />
@@ -134,6 +137,13 @@ export default function TaskChecklist({ selectedDate }: Props) {
 
       {addModalOpen && (
         <AddTaskModal assignedDate={selectedDate} onClose={() => setAddModalOpen(false)} />
+      )}
+      {editingTask && (
+        <AddTaskModal
+          assignedDate={editingTask.date}
+          task={editingTask}
+          onClose={() => setEditingTask(null)}
+        />
       )}
     </section>
   )

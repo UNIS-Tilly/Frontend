@@ -7,7 +7,8 @@ type Props = {
   task: Task
   // 체크박스를 누르면 바뀔 완료 값(현재의 반대)을 부모에게 알린다. 서버 요청은 부모(TaskChecklist)가 한다.
   onToggle: (task: Task, completed: boolean) => void
-  // ⋮ 메뉴의 "내일 하기" / "삭제". 이것도 서버 요청은 부모가 한다.
+  // ⋮ 메뉴의 "수정" / "내일 하기" / "삭제". 수정 모달 열기와 서버 요청은 부모가 한다.
+  onEdit: (task: Task) => void
   onMoveToTomorrow: (task: Task) => void
   onDelete: (task: Task) => void
 }
@@ -29,7 +30,7 @@ function getDueChip(task: Task) {
 }
 
 // 체크리스트의 한 줄: 체크박스 · 업무 이름 · 마감 기한(일시 + D-n 칩)
-export default function TaskItem({ task, onToggle, onMoveToTomorrow, onDelete }: Props) {
+export default function TaskItem({ task, onToggle, onEdit, onMoveToTomorrow, onDelete }: Props) {
   const chip = getDueChip(task)
 
   return (
@@ -70,6 +71,7 @@ export default function TaskItem({ task, onToggle, onMoveToTomorrow, onDelete }:
 
       <TaskMenu
         taskTitle={task.title}
+        onEdit={() => onEdit(task)}
         onMoveToTomorrow={() => onMoveToTomorrow(task)}
         onDelete={() => onDelete(task)}
       />
