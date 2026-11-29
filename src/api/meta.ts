@@ -1,4 +1,5 @@
 import type { CompetencyOption, ProfileOptions } from '../types/meta'
+import { apiFetch } from './client'
 
 // 프로필 선택지(성별·직군·역량) API.
 //
@@ -10,6 +11,11 @@ import type { CompetencyOption, ProfileOptions } from '../types/meta'
 // 가짜 데이터의 값은 백엔드 문서 KEYWORD_DEFINITIONS.md(2026-11-24 확정, 직군 13개·역량 77개)를 그대로 옮겼다.
 export async function getProfileOptions(): Promise<ProfileOptions> {
   return MOCK_PROFILE_OPTIONS
+}
+
+// 로그인한 화면(환경 설정)은 토큰이 있으므로 실제 API 를 쓴다.
+export function getServerProfileOptions() {
+  return apiFetch<ProfileOptions>('/api/meta/profile-options')
 }
 
 // [코드, 이름, 정의] 목록을 응답 모양(CompetencyOption)으로 바꾼다. jobGroup 이 null 이면 공통 역량이다.

@@ -1,31 +1,29 @@
-import PagePlaceholder from '../components/PagePlaceholder'
-import { useAuth } from '../hooks/useAuth'
+import AccountActions from '../components/AccountActions'
+import AccountInfoCard from '../components/AccountInfoCard'
+import { useMe } from '../hooks/useMe'
 
+// 환경 설정 첫 화면. 시안: docs/design/screens/5-settings/5-1-settings.svg
 export default function SettingsPage() {
-  const { signOut } = useAuth()
+  const me = useMe()
 
   return (
-    <div>
-      <PagePlaceholder
-        title="설정"
-        description="계정과 환경을 관리하는 화면"
-        todos={[
-          '가입 이메일 확인 · 닉네임 수정',
-          '퇴근 시간 수정 (다이얼)',
-          '탈퇴 (이메일 재입력 → 경고 → 사유 입력)',
-        ]}
-      />
+    // 여백은 시안(1440px) 좌표 기준: 상단 바 아래 42, 왼쪽 40, 오른쪽 60, 카드 사이 24
+    <div className="flex flex-col gap-l pt-[42px] pr-[60px] pb-3xl pl-2xl">
+      <AccountInfoCard />
 
-      {/* 로그아웃: 서버에 알린 뒤 이 기기의 로그인 상태를 지우고 로그인 화면으로 돌아간다 (RequireAuth 가 처리) */}
-      <div className="px-2xl">
-        <button
-          type="button"
-          onClick={() => void signOut()}
-          className="w-full rounded-s border border-gray-300 bg-white py-s text-body3 font-medium"
-        >
-          로그아웃
-        </button>
-      </div>
+      {/* 이용권: 요금제 기능이 백엔드·기획에 없어 시안 문구만 보여 주고, "이용권 관리" 링크는 뺐다. (2026-11-30 결정) */}
+      <section className="rounded-m bg-white px-xl py-l">
+        <h2 className="text-h3 font-semibold text-black-500">이용권</h2>
+        <p className="mt-xs text-body2 text-black-300">
+          현재 이용 중인 이용권과 결제 정보를 확인할 수 있어요.
+        </p>
+        <div className="mt-l rounded-m bg-gray-100 p-l">
+          <h3 className="text-h3 font-semibold text-primary-600">무료 이용 중</h3>
+          <p className="mt-2xs text-body2 text-black-300">지금은 무료로 TILLY를 이용하고 있어요!</p>
+        </div>
+      </section>
+
+      <AccountActions email={me.data?.email} />
     </div>
   )
 }

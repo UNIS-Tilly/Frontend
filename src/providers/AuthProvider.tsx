@@ -28,20 +28,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus('authenticated')
   }, [])
 
+  // 이 기기의 로그인 상태만 지운다. (탈퇴처럼 서버가 이미 로그아웃 처리한 경우)
+  const clearSession = useCallback(() => {
+    setAccessToken(null)
+    queryClient.clear() // 이전 사용자의 데이터가 화면에 남지 않게 캐시를 비운다.
+    setStatus('unauthenticated')
+  }, [queryClient])
+
   const signOut = useCallback(async () => {
     try {
       await logout()
     } catch {
       // 서버 로그아웃이 실패해도 이 기기에서는 로그아웃 처리한다.
     }
-    setAccessToken(null)
-    queryClient.clear() // 이전 사용자의 데이터가 화면에 남지 않게 캐시를 비운다.
-    setStatus('unauthenticated')
-  }, [queryClient])
+    clearSession()
+  }, [clearSession])
 
   const value = useMemo(
-    () => ({ status, completeLogin, signOut }),
-    [status, completeLogin, signOut],
+    () => ({ status, completeLogin, signOut, clearSession }),
+    [status, completeLogin, signOut, clearSession],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
