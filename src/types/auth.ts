@@ -35,16 +35,3 @@ export type SignupState = {
   signupToken: string
   email: string
 }
-
-// 가입 0-3(기본 정보)에서 입력받는 값. 서버 DTO가 아니라 화면끼리 주고받는 값이다.
-// 0-4(역량)까지 마친 뒤 한꺼번에 서버로 보낸다: register(닉네임·성별·나이) → 퇴근 시간 → 프로필(직군·역량)
-export type SignupBasicInfo = {
-  nickname: string
-  gender: Gender | null
-  ageText: string // 입력칸 글자 그대로 (비어 있으면 나이 미입력)
-  amPm: string | null
-  hour: string | null
-  minute: string | null
-  currentJobGroup: string | null
-  targetJobGroup: string | null
-}

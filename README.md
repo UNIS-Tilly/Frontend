@@ -30,7 +30,7 @@ npm run dev                  # http://localhost:5173
 
 1. 백엔드를 `local` 프로파일로 실행 (`http://localhost:8080`) — [UNIS-Tilly/Backend](https://github.com/UNIS-Tilly/Backend)의 `.env.example`, `docker-compose.yml` 참고 (MySQL·Redis 필요)
 2. 이 프로젝트에서 `npm run dev`
-3. 로그인 화면의 **개발용 로그인(dev-login)** 으로 구글 설정 없이 테스트 계정 로그인 가능 (백엔드 `local` 프로파일 전용)
+3. 로그인은 **구글 로그인**만 가능하다. `.env.local`에 `VITE_GOOGLE_CLIENT_ID`를 설정해야 버튼이 활성화된다
 
 ## 폴더 구조와 개발 계획
 

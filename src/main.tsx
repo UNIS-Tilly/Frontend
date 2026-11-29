@@ -6,7 +6,10 @@ import { RouterProvider } from 'react-router/dom'
 import { ApiError } from './api/client.ts'
 import App from './App.tsx'
 import './index.css'
+import { initAnalytics } from './lib/analytics.ts'
 import { AuthProvider } from './providers/AuthProvider.tsx'
+
+initAnalytics() // 방문 통계(GA). 측정 ID 가 없으면 아무것도 하지 않는다.
 
 // 서버에서 가져온 데이터(할 일, 기록, 인사이트 등)를 캐시하고 로딩/에러 상태를 관리해 주는 도구
 const queryClient = new QueryClient({

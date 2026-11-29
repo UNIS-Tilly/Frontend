@@ -21,6 +21,13 @@ export function toTimeString(amPm: string, hour: string, minute: string): string
   return `${String(hour24).padStart(2, '0')}:${minute.padStart(2, '0')}`
 }
 
+// '18:00' → '오후 6시', '09:30' → '오전 9시 30분'  (환경 설정의 퇴근 시간 표시)
+export function formatKoreanTime(time: string): string {
+  const { amPm, hour, minute } = parseTimeString(time)
+  const minuteText = minute === '0' ? '' : ` ${minute}분`
+  return `${amPm === 'AM' ? '오전' : '오후'} ${hour}시${minuteText}`
+}
+
 // '18:00' 에서 30분 전 → '17:30'. 자정보다 앞으로 넘어가면 '00:00' (기록 완료를 열어 주는 시각 계산)
 export function subtractMinutes(time: string, minutes: number): string {
   const [hour, minute] = time.split(':').map(Number)

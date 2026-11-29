@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError } from '../api/client'
 import { completeRecord, generateQuestions, saveDraft } from '../api/records'
+import { trackEvent } from '../lib/analytics'
 import { useAutoSave } from '../hooks/useAutoSave'
 import { useSaveBeforeLeave } from '../hooks/useSaveBeforeLeave'
 import { useToggleTask } from '../hooks/useToggleTask'
@@ -141,6 +142,7 @@ export default function RecordForm({ date, tasks, reflection, questions, summary
         return { sent, questions: result.questions }
       }),
     onSuccess: ({ sent, questions: received }) => {
+      trackEvent('question_request')
       rememberSaved(sent)
       queryClient.setQueryData<DailyQuestions>(['records', date, 'questions'], {
         date,
@@ -159,6 +161,7 @@ export default function RecordForm({ date, tasks, reflection, questions, summary
         return { sent, result }
       }),
     onSuccess: ({ sent, result }) => {
+      trackEvent('record_complete')
       // 버튼이 바로 "기록 완료됨"으로 바뀌게 상태를 먼저 고치고, 나머지는 저장 때처럼 맞춘다.
       queryClient.setQueryData<RecordSummary>(['records', date, 'summary'], (old) =>
         old ? { ...old, status: result.status, completedAt: result.completedAt } : old,

@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { logout } from '../api/auth'
-import { refreshAccessToken, setAuthFailureHandler } from '../api/client'
+import { ApiError, refreshAccessToken, setAuthFailureHandler } from '../api/client'
 import { setAccessToken } from '../lib/token'
 import { AuthContext, type AuthStatus } from './authContext'
 
@@ -28,20 +28,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus('authenticated')
   }, [])
 
-  const signOut = useCallback(async () => {
-    try {
-      await logout()
-    } catch {
-      // 서버 로그아웃이 실패해도 이 기기에서는 로그아웃 처리한다.
-    }
+  // 이 기기의 로그인 상태만 지운다. (탈퇴처럼 서버가 이미 로그아웃 처리한 경우)
+  const clearSession = useCallback(() => {
     setAccessToken(null)
     queryClient.clear() // 이전 사용자의 데이터가 화면에 남지 않게 캐시를 비운다.
     setStatus('unauthenticated')
   }, [queryClient])
 
+  // 서버 로그아웃이 성공해야 이 기기에서도 로그아웃한다. 실패하면 에러가 호출한 화면으로 전달된다.
+  // (실패했는데 화면만 로그아웃하면, 쿠키가 남아 새로고침할 때 다시 로그인된다. API_SPEC 4.5)
+  const signOut = useCallback(async () => {
+    try {
+      await logout()
+    } catch (error) {
+      // 401 = 로그인이 이미 만료됨. 서버에 남은 로그인이 없으므로 이 기기만 정리하면 된다.
+      if (!(error instanceof ApiError && error.status === 401)) throw error
+    }
+    clearSession()
+  }, [clearSession])
+
   const value = useMemo(
-    () => ({ status, completeLogin, signOut }),
-    [status, completeLogin, signOut],
+    () => ({ status, completeLogin, signOut, clearSession }),
+    [status, completeLogin, signOut, clearSession],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
