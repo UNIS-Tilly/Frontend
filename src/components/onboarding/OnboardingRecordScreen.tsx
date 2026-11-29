@@ -1,6 +1,8 @@
+import type { RecordQuestion } from '../../types/record'
 import Calendar from '../Calendar'
 import Checkbox from '../Checkbox'
 import DateHeader from '../DateHeader'
+import QuestionCards from '../QuestionCards'
 import OnboardingHighlight from './OnboardingHighlight'
 
 // 온보딩 장면에서 보여 주는 "기록 화면" 그림. 배치와 모양은 RecordPage / RecordForm 과 같다.
@@ -16,54 +18,108 @@ const TASKS = [
   { id: 5, title: '서비스 키컬러 정의 및 컴포넌트 제작', completed: false },
 ]
 
+// 예시 질문. id 를 음수로 둬서 진짜 질문과 겹치지 않게 한다.
+const QUESTIONS: RecordQuestion[] = [
+  '오늘 가장 몰입한 부분은 어디였나요?',
+  '오늘 가장 어려웠거나 오래 걸린 일은 무엇이었나요?',
+  '다음에도 실천해 보고 싶은 것은 무엇인가요?',
+].map((text, index) => ({ id: -1 - index, order: index + 1, text, answer: null, skipped: false }))
+
+// 하루 회고가 맨 위에 오도록 카드 안의 내용을 올리는 높이 (1440×900 화면 기준)
+const SCROLL_TO_REFLECTION = 684
+
 type Props = {
   memo: string // 첫 번째 업무의 메모
-  memoFocused: boolean
-  highlightMemo: boolean // 첫 번째 업무에 강조 테두리
+  memoFocused?: boolean
+  highlightMemo?: boolean // 첫 번째 업무에 강조 테두리
+  scrolled?: boolean // 아래(하루 회고)로 내려간 상태
+  reflection?: string
+  reflectionFocused?: boolean
+  highlightReflection?: boolean
 }
 
-export default function OnboardingRecordScreen({ memo, memoFocused, highlightMemo }: Props) {
+export default function OnboardingRecordScreen({
+  memo,
+  memoFocused = false,
+  highlightMemo = false,
+  scrolled = false,
+  reflection = '',
+  reflectionFocused = false,
+  highlightReflection = false,
+}: Props) {
   return (
     <div className="flex items-start gap-l pt-xl pr-5xl pl-xl">
       <div className="shrink-0">
         <Calendar selectedDate={DAY} onSelect={() => {}} />
       </div>
 
-      <div className="min-w-0 flex-1 rounded-m bg-white px-xl pt-l pb-l">
-        <DateHeader date={DAY} onChange={() => {}} />
+      {/* 참고 영상처럼 캘린더는 그대로 두고 오른쪽 카드 안의 내용만 올라간다 */}
+      <div className="h-[766px] min-w-0 flex-1 overflow-hidden rounded-m bg-white px-xl">
+        <div
+          className="pt-l pb-l transition-transform duration-700 ease-in-out"
+          style={{ transform: `translateY(-${scrolled ? SCROLL_TO_REFLECTION : 0}px)` }}
+        >
+          <DateHeader date={DAY} onChange={() => {}} />
 
-        <div className="mt-l">
-          <p className="text-body1 font-semibold text-black">업무별 짧은 메모</p>
-          <p className="mt-xs text-body3 text-black-300">
-            기억해 둘 업무에만 짧게 남겨도 좋아요. 성과뿐 아니라 고민·판단·시도를 적어도 괜찮아요.
-          </p>
+          <div className="mt-l">
+            <p className="text-body1 font-semibold text-black">업무별 짧은 메모</p>
+            <p className="mt-xs text-body3 text-black-300">
+              기억해 둘 업무에만 짧게 남겨도 좋아요. 성과뿐 아니라 고민·판단·시도를 적어도 괜찮아요.
+            </p>
+          </div>
+
+          <ul className="mt-l mr-2xs flex flex-col gap-m">
+            {TASKS.map((task, index) => (
+              <li key={task.id} className="relative">
+                {index === 0 && <OnboardingHighlight show={highlightMemo} />}
+                <div className="flex items-center gap-s">
+                  <Checkbox checked={task.completed} />
+                  <span className="text-body1 text-black-500">{task.title}</span>
+                </div>
+                <TextBox
+                  className="mt-s h-12 items-center"
+                  value={index === 0 ? memo : ''}
+                  focused={index === 0 && memoFocused}
+                />
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-2xl">
+            <p className="text-h3 font-semibold text-black">하루 회고</p>
+            <p className="mt-xs text-body3 text-black-300">
+              오늘 가장 몰입했거나 새로 배운 지점, 어려웠거나 오래 걸린 일, 다음에도 실천해 볼 항목
+              등을 적어 주세요.
+            </p>
+          </div>
+          <div className="relative mt-l mr-2xs">
+            <OnboardingHighlight show={highlightReflection} />
+            <TextBox
+              className="h-[120px] items-start py-m"
+              value={reflection}
+              focused={reflectionFocused}
+            />
+          </div>
+
+          <div className="mt-2xl">
+            <p className="text-h3 font-semibold text-black">Tilly 확장 질문</p>
+            <p className="mt-xs text-body3 text-black-300">
+              질문에 답하며 오늘 하루를 돌아볼 수 있어요.
+            </p>
+          </div>
+          <div className="mt-l mr-2xs">
+            <QuestionCards
+              questions={QUESTIONS}
+              answerOf={() => ({ answer: '', skipped: false })}
+              onChange={() => {}}
+              readOnly={false}
+            />
+          </div>
+
+          <div className="mt-xl grid h-[42px] place-items-center rounded-m bg-primary-500 text-button font-semibold text-white">
+            기록 완료하기
+          </div>
         </div>
-
-        <ul className="mt-l mr-2xs flex flex-col gap-m">
-          {TASKS.map((task, index) => (
-            <li key={task.id} className="relative">
-              {index === 0 && <OnboardingHighlight show={highlightMemo} />}
-              <div className="flex items-center gap-s">
-                <Checkbox checked={task.completed} />
-                <span className="text-body1 text-black-500">{task.title}</span>
-              </div>
-              <TextBox
-                className="mt-s h-12 items-center"
-                value={index === 0 ? memo : ''}
-                focused={index === 0 && memoFocused}
-              />
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-2xl">
-          <p className="text-h3 font-semibold text-black">하루 회고</p>
-          <p className="mt-xs text-body3 text-black-300">
-            오늘 가장 몰입했거나 새로 배운 지점, 어려웠거나 오래 걸린 일, 다음에도 실천해 볼 항목
-            등을 적어 주세요.
-          </p>
-        </div>
-        <TextBox className="mt-l mr-2xs h-[120px] items-start py-m" value="" focused={false} />
       </div>
     </div>
   )

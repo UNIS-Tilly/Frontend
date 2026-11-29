@@ -1,13 +1,14 @@
 import { useState, type ReactNode } from 'react'
 import OnboardingHomeScene from './OnboardingHomeScene'
 import OnboardingMemoScene from './OnboardingMemoScene'
+import OnboardingReflectionScene from './OnboardingReflectionScene'
 
 type Page = {
   caption: string
   scene: ReactNode // 그림 칸에 들어갈 애니메이션
 }
 
-// TODO(온보딩 3~5번 장면): 아직 만들지 않은 장면 자리. 모두 만든 뒤에 지운다.
+// TODO(온보딩 4~5번 장면): 아직 만들지 않은 장면 자리. 모두 만든 뒤에 지운다.
 const preparing = (
   <div className="grid aspect-[1440/900] w-full place-items-center rounded-s bg-page text-body2 text-black-300">
     장면을 만드는 중이에요
@@ -18,7 +19,7 @@ const preparing = (
 const PAGES: Page[] = [
   { caption: '출근 후 5분 체크리스트를 작성해요', scene: <OnboardingHomeScene /> },
   { caption: '업무마다 짧은 메모를 남겨요', scene: <OnboardingMemoScene /> },
-  { caption: '하루를 돌아보며 회고를 적어요', scene: preparing },
+  { caption: '하루를 돌아보며 회고를 적어요', scene: <OnboardingReflectionScene /> },
   { caption: 'Tilly의 질문에 답하며 하루를 더 깊이 돌아봐요', scene: preparing },
   { caption: '한 주의 기록을 인사이트로 확인해요', scene: preparing },
   // 마지막 장의 그림 자리는 시안에서도 비어 있다.
