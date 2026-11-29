@@ -35,10 +35,11 @@ export default function NotificationBell() {
     const { target } = notification
     if (!target) return
     setOpen(false)
-    // TODO(기록·인사이트 화면을 만들 때): 넘겨준 date / insightId 를 읽어 해당 날짜·리포트를 연다.
+    // TODO(인사이트 화면을 만들 때): 넘겨준 date / insightId 를 읽어 해당 리포트를 연다.
     if (target.type === 'TASK') navigate('/', { state: { date: target.date } })
-    else if (target.type === 'RECORD') navigate('/record', { state: { date: target.date } })
-    else navigate('/insights', { state: { insightId: target.id, date: target.date } })
+    else if (target.type === 'RECORD') {
+      navigate(target.date ? `/record?date=${target.date}` : '/record')
+    } else navigate('/insights', { state: { insightId: target.id, date: target.date } })
   }
 
   return (
