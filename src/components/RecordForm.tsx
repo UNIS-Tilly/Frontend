@@ -165,6 +165,7 @@ export default function RecordForm({ date, tasks, reflection, questions, summary
       )
       rememberSaved(sent)
       void queryClient.invalidateQueries({ queryKey: ['me'] }) // 홈 레벨 카드
+      void queryClient.invalidateQueries({ queryKey: ['archive'] }) // 아카이브 달력의 기록한 날짜
       setShowToast(true)
     },
     onError: handleLockError,
