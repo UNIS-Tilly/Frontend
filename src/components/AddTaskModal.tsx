@@ -24,7 +24,7 @@ type Props = {
 
 const TITLE_MAX_LENGTH = 20 // 백엔드 규칙: 앞뒤 공백 제거 후 1~20자
 
-// 할 일 추가 모달. ⋮ 메뉴의 "수정"도 같은 모달을 제목·버튼 문구까지 그대로 쓴다. (2026-11-30 결정)
+// 할 일 추가 모달. ⋮ 메뉴의 "수정"도 같은 모달을 쓰고, 제목·버튼 문구만 "할 일 수정"·"수정하기"로 바뀐다. (2026-11-30 결정)
 // 시안: docs/design/screens/1-home/1-3 ~ 1-6 (카드 520×438)
 // 시안에 모달 뒤 어두운 배경이 없어서, 그림자만 있는 카드를 화면 가운데에 띄운다.
 export default function AddTaskModal({ assignedDate, task, onClose }: Props) {
@@ -94,7 +94,7 @@ export default function AddTaskModal({ assignedDate, task, onClose }: Props) {
         <div className="flex h-8 items-center justify-between">
           {/* 시안 값: 22px SemiBold (디자인 시스템 글자 크기에 22px 는 없다) */}
           <h2 id="add-task-title" className="text-[22px] leading-[1.4] font-semibold">
-            할 일 추가
+            {task ? '할 일 수정' : '할 일 추가'}
           </h2>
           <button
             type="button"
@@ -170,7 +170,7 @@ export default function AddTaskModal({ assignedDate, task, onClose }: Props) {
             disabled={!canSubmit}
             className="h-[42px] w-[135px] cursor-pointer rounded-m bg-primary-500 text-button font-semibold text-white disabled:cursor-default disabled:bg-gray-400"
           >
-            추가하기
+            {task ? '수정하기' : '추가하기'}
           </button>
         </div>
       </form>
