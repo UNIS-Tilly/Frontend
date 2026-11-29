@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { useWithdraw } from '../hooks/useWithdraw'
@@ -66,20 +67,24 @@ function ActionRow({
 
 function LogoutModal({ onCancel }: { onCancel: () => void }) {
   const { signOut } = useAuth()
-  const [pending, setPending] = useState(false)
+  // 성공하면 로그인 화면으로 바뀌고, 실패하면 팝업에 남아 다시 시도할 수 있다.
+  const logout = useMutation({ mutationFn: signOut })
 
   return (
     <DangerConfirmModal
       title="정말 로그아웃 하시겠습니까?"
       description="현재 계정에서 로그아웃됩니다."
-      confirmLabel="로그아웃"
-      pending={pending}
+      confirmLabel={logout.isError ? '다시 시도' : '로그아웃'}
+      pending={logout.isPending}
       onCancel={onCancel}
-      onConfirm={() => {
-        setPending(true)
-        void signOut() // 끝나면 로그인 화면으로 바뀐다
-      }}
-    />
+      onConfirm={() => logout.mutate()}
+    >
+      {logout.isError && (
+        <p role="alert" className="mt-xs text-body3 text-red-500">
+          처리하지 못했어요.
+        </p>
+      )}
+    </DangerConfirmModal>
   )
 }
 
