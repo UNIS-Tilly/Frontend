@@ -1,8 +1,18 @@
+import type { ReactNode } from 'react'
 import { useLatestInsight } from '../hooks/useLatestInsight'
 
 // 홈 왼쪽 칸, 캘린더 아래의 "이번 주 추천 행동" 카드 (시안 312×98).
 // 가장 최근에 발행된 인사이트의 추천 행동을 보여 주기만 한다. 할 일로 추가하는 기능은 없다(백엔드 D-147).
 export default function RecommendedActionCard() {
+  return (
+    <RecommendedActionFrame>
+      <CardBody />
+    </RecommendedActionFrame>
+  )
+}
+
+// 카드 틀 + 제목. 온보딩 안내의 예시 화면에서도 쓴다.
+export function RecommendedActionFrame({ children }: { children: ReactNode }) {
   return (
     <section className="w-[312px] rounded-m bg-white py-s pr-m pl-m">
       <h2 className="flex items-center gap-2xs text-body2 font-semibold text-primary-500">
@@ -10,9 +20,7 @@ export default function RecommendedActionCard() {
         이번 주 추천 행동
       </h2>
       {/* 시안은 본문이 제목 줄보다 16px 더 안쪽에서 시작한다 */}
-      <div className="mt-2xs pl-m">
-        <CardBody />
-      </div>
+      <div className="mt-2xs pl-m">{children}</div>
     </section>
   )
 }

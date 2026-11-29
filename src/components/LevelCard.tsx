@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import bigTreeImage from '../assets/level-big-tree.png'
 import brewingImage from '../assets/level-brewing.png'
 import coffeeImage from '../assets/level-coffee.png'
@@ -29,9 +30,7 @@ export default function LevelCard() {
   const me = useMe()
 
   return (
-    <section className="relative flex h-[271px] w-[312px] flex-col items-center overflow-hidden rounded-m bg-secondary-400 pt-[25px]">
-      <CardDecoration />
-
+    <LevelCardFrame>
       {me.data ? (
         <LevelContent level={me.data.level} />
       ) : me.isError ? (
@@ -54,11 +53,21 @@ export default function LevelCard() {
           <div className="h-5 w-[196px] animate-pulse rounded-s bg-white" />
         </div>
       )}
+    </LevelCardFrame>
+  )
+}
+
+// 카드 틀(바탕 + 장식). 온보딩 안내의 예시 화면에서도 쓴다.
+export function LevelCardFrame({ children }: { children: ReactNode }) {
+  return (
+    <section className="relative flex h-[271px] w-[312px] flex-col items-center overflow-hidden rounded-m bg-secondary-400 pt-[25px]">
+      <CardDecoration />
+      {children}
     </section>
   )
 }
 
-function LevelContent({ level }: { level: number }) {
+export function LevelContent({ level }: { level: number }) {
   // 서버 값은 1~9. 혹시 범위를 벗어나도 화면이 깨지지 않게 1단계 모양을 쓴다.
   const stage = STAGES[level - 1] ?? STAGES[0]
 

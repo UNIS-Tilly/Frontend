@@ -99,7 +99,8 @@ export default function SignupPage() {
         targetJobGroup: basicInfo.targetJobGroup,
         competencies: validCompetencies,
       })
-      navigate('/', { replace: true })
+      // 가입을 마치고 처음 들어가는 홈에서는 서비스 안내 팝업을 띄운다.
+      navigate('/', { replace: true, state: { showOnboarding: true } })
     } catch (error) {
       // 가입 토큰은 30분 뒤 만료된다. 만료·잘못된 토큰이면 처음부터 다시 로그인해야 한다.
       if (
