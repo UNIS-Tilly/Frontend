@@ -8,13 +8,15 @@ import CapacitiesStep from '../components/CapacitiesStep'
 import TermsAgreeStep from '../components/TermsAgreeStep'
 import { useAuth } from '../hooks/useAuth'
 import { useProfileOptions } from '../hooks/useProfileOptions'
+import { selectValidCompetencies } from '../lib/profile'
 import { toTimeString } from '../lib/time'
-import type { SignupBasicInfo, SignupState } from '../types/auth'
+import type { SignupState } from '../types/auth'
+import type { BasicInfoForm } from '../types/user'
 
 // 가입 단계. 시안 순서: 0-2 약관 동의 → 0-3 기본 정보 → 0-4 역량
 type SignupStep = 'terms' | 'basic' | 'capacities'
 
-const EMPTY_BASIC_INFO: SignupBasicInfo = {
+const EMPTY_BASIC_INFO: BasicInfoForm = {
   nickname: '',
   gender: null,
   ageText: '',
@@ -37,7 +39,7 @@ export default function SignupPage() {
   const options = useProfileOptions()
 
   const [step, setStep] = useState<SignupStep>('terms')
-  const [basicInfo, setBasicInfo] = useState<SignupBasicInfo>(EMPTY_BASIC_INFO)
+  const [basicInfo, setBasicInfo] = useState<BasicInfoForm>(EMPTY_BASIC_INFO)
   const [competencies, setCompetencies] = useState<string[]>([])
 
   const [submitting, setSubmitting] = useState(false)
@@ -66,13 +68,9 @@ export default function SignupPage() {
     const age = ageText === '' ? null : Number(ageText)
 
     // 희망 직군을 바꾸고 돌아온 경우를 위해, 지금 희망 직군에 속하지 않는 직군 역량은 빼고 보낸다.
-    const validCompetencies = competencies.filter((code) => {
-      const competency = options.data?.competencies.find((item) => item.code === code)
-      return (
-        competency !== undefined &&
-        (competency.type === 'COMMON' || competency.jobGroup === basicInfo.targetJobGroup)
-      )
-    })
+    const validCompetencies = options.data
+      ? selectValidCompetencies(competencies, options.data, basicInfo.targetJobGroup)
+      : []
 
     setSubmitting(true)
     setErrorMessage(null)
@@ -95,6 +93,7 @@ export default function SignupPage() {
         gender,
         age,
         currentJobGroup: basicInfo.currentJobGroup,
+        currentJobDetail: null, // 가입 화면에는 세부 직군 입력칸이 없다
         targetJobGroup: basicInfo.targetJobGroup,
         competencies: validCompetencies,
       })

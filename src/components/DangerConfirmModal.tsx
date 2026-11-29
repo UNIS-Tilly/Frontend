@@ -11,7 +11,7 @@ type Props = {
   children?: ReactNode // 설명과 버튼 사이에 넣을 내용 (탈퇴의 이메일 입력칸)
 }
 
-// 되돌리기 어려운 동작(로그아웃·탈퇴) 전에 한 번 더 묻는 팝업.
+// 되돌리기 어려운 동작(로그아웃·탈퇴·수정 내용 버리기) 전에 한 번 더 묻는 팝업.
 // 시안: docs/design/screens/5-settings/modal-logout.svg, modal-delete-account.svg (366×172)
 // 시안에 어두운 배경이 없어 다른 팝업처럼 그림자만 둔다.
 export default function DangerConfirmModal({

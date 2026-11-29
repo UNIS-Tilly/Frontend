@@ -1,10 +1,21 @@
+import { useCallback } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import AccountActions from '../components/AccountActions'
 import AccountInfoCard from '../components/AccountInfoCard'
+import Toast from '../components/Toast'
 import { useMe } from '../hooks/useMe'
 
 // 환경 설정 첫 화면. 시안: docs/design/screens/5-settings/5-1-settings.svg
 export default function SettingsPage() {
   const me = useMe()
+  const location = useLocation()
+  const navigate = useNavigate()
+  // 정보 수정에서 저장하고 돌아오면 알림 문구를 잠깐 띄운다.
+  const saved = (location.state as { saved?: boolean } | null)?.saved === true
+  const closeToast = useCallback(
+    () => navigate('/settings', { replace: true, state: null }),
+    [navigate],
+  )
 
   return (
     // 여백은 시안(1440px) 좌표 기준: 상단 바 아래 42, 왼쪽 40, 오른쪽 60, 카드 사이 24
@@ -24,6 +35,8 @@ export default function SettingsPage() {
       </section>
 
       <AccountActions email={me.data?.email} />
+
+      {saved && <Toast message="정보를 수정했어요." onClose={closeToast} />}
     </div>
   )
 }
