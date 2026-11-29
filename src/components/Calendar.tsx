@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { getTodayInSeoul, parseDateString, toDateString } from '../lib/date'
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
@@ -10,10 +10,21 @@ type Props = {
   onSelect: (dateString: string) => void
   // 'card' = 홈 왼쪽 캘린더 카드, 'popup' = 할 일 추가 모달의 날짜 선택 달력(시안 date-picker.svg: 테두리 + 그림자)
   variant?: 'card' | 'popup'
+  // 아래 셋은 아카이브용: 연두색으로 표시할 날짜, 보고 있는 달이 바뀔 때 알림, 달력 아래에 붙일 내용(범례)
+  markedDates?: Set<string>
+  onViewChange?: (view: { year: number; month: number }) => void
+  footer?: ReactNode
 }
 
 // 월 캘린더. 시안(P-01)대로 일요일부터 시작하고, 화살표로 한 달씩 이동한다.
-export default function Calendar({ selectedDate, onSelect, variant = 'card' }: Props) {
+export default function Calendar({
+  selectedDate,
+  onSelect,
+  variant = 'card',
+  markedDates,
+  onViewChange,
+  footer,
+}: Props) {
   const selected = parseDateString(selectedDate ?? getTodayInSeoul())
 
   // "지금 보고 있는 달"은 선택한 날짜와 별개다. 달을 넘겨 봐도 선택한 날짜는 그대로 유지된다.
@@ -22,7 +33,9 @@ export default function Calendar({ selectedDate, onSelect, variant = 'card' }: P
   const moveMonth = (amount: number) => {
     // new Date(2026, 12, 1) 처럼 범위를 넘긴 달은 JS 가 알아서 다음 해 1월로 바꿔 준다.
     const moved = new Date(view.year, view.month - 1 + amount, 1)
-    setView({ year: moved.getFullYear(), month: moved.getMonth() + 1 })
+    const next = { year: moved.getFullYear(), month: moved.getMonth() + 1 }
+    setView(next)
+    onViewChange?.(next)
   }
 
   // 달력 칸 만들기: 1일이 무슨 요일인지에 맞춰 앞뒤를 이전·다음 달 날짜로 채운다. (5줄 또는 6줄)
@@ -39,6 +52,20 @@ export default function Calendar({ selectedDate, onSelect, variant = 'card' }: P
       inCurrentMonth: date.getMonth() + 1 === view.month,
     }
   })
+
+  // 이번 달 칸이면서 표시 대상인지 (다른 달의 흐린 칸에는 표시하지 않는다)
+  const isMarked = (index: number) =>
+    cells[index].inCurrentMonth && (markedDates?.has(cells[index].dateString) ?? false)
+
+  // 연두색 표시의 모양. 같은 주에서 이어지는 날짜는 하나의 띠로 잇는다. (시안 components/calendar-day.svg)
+  const markShape = (index: number) => {
+    const joinsLeft = index % 7 > 0 && isMarked(index - 1)
+    const joinsRight = index % 7 < 6 && isMarked(index + 1)
+    if (joinsLeft && joinsRight) return 'w-full'
+    if (joinsRight) return 'w-full rounded-l-full'
+    if (joinsLeft) return 'w-full rounded-r-full'
+    return 'w-6 rounded-full'
+  }
 
   return (
     <section
@@ -89,7 +116,7 @@ export default function Calendar({ selectedDate, onSelect, variant = 'card' }: P
       </div>
 
       <div className="mt-xs grid grid-cols-7">
-        {cells.map(({ dateString, day, inCurrentMonth }) => {
+        {cells.map(({ dateString, day, inCurrentMonth }, index) => {
           const isSelected = dateString === selectedDate
           return (
             <button
@@ -98,12 +125,21 @@ export default function Calendar({ selectedDate, onSelect, variant = 'card' }: P
               // 다른 달 날짜(연한 글씨)는 누를 수 없다. 달 이동은 위쪽 화살표로만 한다.
               disabled={!inCurrentMonth}
               onClick={() => onSelect(dateString)}
-              aria-label={`${Number(dateString.slice(5, 7))}월 ${day}일`}
+              aria-label={`${Number(dateString.slice(5, 7))}월 ${day}일${
+                isMarked(index) ? ', 기록한 날' : ''
+              }`}
               aria-current={isSelected ? 'date' : undefined}
-              className="grid h-10 cursor-pointer place-items-center disabled:cursor-default"
+              className="relative grid h-10 cursor-pointer place-items-center disabled:cursor-default"
             >
+              {isMarked(index) && (
+                <span
+                  aria-hidden="true"
+                  className={`absolute top-1/2 left-1/2 h-6 -translate-x-1/2 -translate-y-1/2 bg-secondary-400 ${markShape(index)}`}
+                />
+              )}
               <span
-                className={`grid size-6 place-items-center rounded-full text-body3 ${
+                // relative: 연두색 표시(absolute) 위에 숫자가 올라오게 한다
+                className={`relative grid size-6 place-items-center rounded-full text-body3 ${
                   isSelected
                     ? 'bg-primary-500 text-white'
                     : inCurrentMonth
@@ -117,6 +153,7 @@ export default function Calendar({ selectedDate, onSelect, variant = 'card' }: P
           )
         })}
       </div>
+      {footer}
     </section>
   )
 }
