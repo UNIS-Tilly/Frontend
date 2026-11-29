@@ -1,4 +1,3 @@
-import { Link } from 'react-router'
 import { useLatestInsight } from '../hooks/useLatestInsight'
 
 // 홈 왼쪽 칸, 캘린더 아래의 "이번 주 추천 행동" 카드 (시안 312×98).
@@ -29,16 +28,12 @@ function CardBody() {
       // break-keep: 한글 단어 중간에서 줄이 끊기지 않게 한다
       return <p className="text-body3 break-keep text-black-500">{action.text}</p>
     }
-    // 발행된 인사이트가 없는 상태(NOT_PUBLISHED, actions 빈 배열). 문구는 API_SPEC 9.4
+    // 발행된 인사이트가 없는 상태(NOT_PUBLISHED, actions 빈 배열).
+    // 시안이 없어 버튼 없이 안내 문구만 보여 준다. (2026-11-30 결정)
     return (
-      <>
-        <p className="text-body3 break-keep text-black-300">
-          아직 분석된 내용이 없어요. 분석 요청하기를 눌러주세요.
-        </p>
-        <Link to="/insights" className="text-body3 text-primary-600 underline">
-          분석 요청하기
-        </Link>
-      </>
+      <p className="text-body3 break-keep text-black-300">
+        아직 분석된 내용이 없어요. 기록을 쌓고 인사이트 분석을 받아 보세요.
+      </p>
     )
   }
 
