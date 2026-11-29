@@ -1,3 +1,5 @@
+import type { Gender } from './meta'
+
 // 백엔드 auth 패키지의 DTO와 모양을 맞춘다.
 
 // 구글 로그인 결과. status 에 따라 들어 있는 값이 다르다.
@@ -9,6 +11,14 @@ export type LoginResponse = {
   userId: number | null
   signupToken: string | null
   email: string | null
+}
+
+// POST /api/auth/register 요청. nickname 2~10자, age 정수 14~100([임시])
+export type RegisterRequest = {
+  signupToken: string
+  nickname: string
+  gender: Gender | null
+  age: number | null
 }
 
 export type RegisterResponse = {

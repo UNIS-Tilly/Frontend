@@ -8,6 +8,7 @@ import InsightPage from './pages/InsightPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import RecordPage from './pages/RecordPage'
+import SettingsEditPage from './pages/SettingsEditPage'
 import SettingsPage from './pages/SettingsPage'
 import SignupPage from './pages/SignupPage'
 
@@ -28,6 +29,7 @@ export default function App() {
           <Route path="/archive" element={<ArchivePage />} />
           <Route path="/insights" element={<InsightPage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/settings/edit" element={<SettingsEditPage />} />
         </Route>
       </Route>
 
