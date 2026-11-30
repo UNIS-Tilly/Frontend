@@ -64,10 +64,11 @@ export default function TaskChecklist({ selectedDate }: Props) {
         )}
       </div>
 
-      {/* 표 머리글. 글자 위치는 시안(1440px) 좌표에 맞춘 값이다 */}
+      {/* 표 머리글. 글자 위치는 시안(1440px) 좌표에 맞춘 값이다.
+          "마감 기한"은 목록의 마감 기한 칸(TaskItem)처럼 오른쪽에 붙여서(ml-auto), 화면 폭이 바뀌어도 같이 움직인다. */}
       <div className="mt-xl flex h-10 items-center border-b-2 border-gray-400 text-body3 text-black-300">
         <span className="w-[310px] text-center">할 일</span>
-        <span className="ml-[43px] w-[316px] text-center">마감 기한</span>
+        <span className="mr-[60px] ml-auto w-[200px] text-center">마감 기한</span>
       </div>
 
       {isPending && <TaskSkeleton />}
