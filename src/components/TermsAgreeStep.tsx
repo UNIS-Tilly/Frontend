@@ -1,16 +1,7 @@
 import { useState } from 'react'
+import { TERMS } from '../lib/terms'
 import Checkbox from './Checkbox'
-
-// 약관 목록. 2026-11-26 사용자 결정으로 시안(0-2) 문구를 그대로 쓴다.
-// TODO(기획 확정 후): 시안의 4줄이 모두 같은 이름인 자리 채움이고, 본문도 다른 서비스 문구가 섞인 예시다.
-//   실제 약관 이름·필수 여부·본문을 받으면 이 배열만 바꾸면 된다. (배포 전 반드시 교체)
-const TERMS = [1, 2, 3, 4].map((id) => ({
-  id,
-  title: '[필수] 개인정보 수집·이용',
-  required: true,
-  content:
-    '회원가입 및 서비스 제공을 위해 개인정보를 수집·이용합니다. 수집하는 개인정보 항목은 이메일 주소 및 비밀번호, 닉네임, 현재 직무 및 희망 직무, 역량입니다. 수집된 개인정보는 회원 식별 및 계정 관리, 아동의 학습 설정 및 학습 ',
-}))
+import TermsContent from './TermsContent'
 
 type Props = {
   onNext: () => void
@@ -93,8 +84,14 @@ export default function TermsAgreeStep({ onNext }: Props) {
 
               {/* 약관 본문 (시안: 흰 상자 높이 208, 길면 상자 안에서 스크롤) */}
               {open && (
-                <div className="h-[208px] overflow-y-auto bg-white px-l py-m text-body3 text-black-300">
-                  {term.content}
+                // tabIndex: 마우스 없이도 상자에 초점을 두고 방향키로 내려 읽을 수 있게 한다.
+                <div
+                  role="region"
+                  aria-label={`${term.title} 본문`}
+                  tabIndex={0}
+                  className="h-[208px] overflow-y-auto bg-white px-l py-m text-body3 text-black-300"
+                >
+                  <TermsContent blocks={term.content} />
                 </div>
               )}
             </li>
