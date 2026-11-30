@@ -135,7 +135,7 @@ export default function OnboardingHomeScene() {
           </div>
           <div className="mt-xl flex h-10 items-center border-b-2 border-gray-400 text-body3 text-black-300">
             <span className="w-[310px] text-center">할 일</span>
-            <span className="ml-[43px] w-[316px] text-center">마감 기한</span>
+            <span className="mr-[60px] ml-auto w-[200px] text-center">마감 기한</span>
           </div>
           <ul className="mt-[11px]">
             {tasks.map((task) => (
