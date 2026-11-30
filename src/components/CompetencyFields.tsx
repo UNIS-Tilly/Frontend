@@ -45,21 +45,43 @@ export default function CompetencyFields({ options, targetJobGroup, selected, on
 
   return (
     <>
-      <SectionLabel>희망 직군의 주요 역량</SectionLabel>
+      <SectionLabel min={selectionRules.jobMin} max={selectionRules.jobMax}>
+        희망 직군의 주요 역량
+      </SectionLabel>
       {renderChips(jobCompetencies, selectionRules.jobMax)}
 
-      <SectionLabel className="mt-2xl">공통 역량 (직군 무관)</SectionLabel>
+      <SectionLabel
+        min={selectionRules.commonMin}
+        max={selectionRules.commonMax}
+        className="mt-2xl"
+      >
+        공통 역량 (직군 무관)
+      </SectionLabel>
       {renderChips(commonCompetencies, selectionRules.commonMax)}
     </>
   )
 }
 
-// 묶음 이름 (16px, 시안은 칩 묶음보다 12.5px 안쪽에서 시작) + 필수 표시 *
-function SectionLabel({ children, className = '' }: { children: string; className?: string }) {
+// 묶음 이름 (16px, 시안은 칩 묶음보다 12.5px 안쪽에서 시작) + 필수 표시 * + 골라야 하는 개수
+// 개수 안내는 시안에 없지만, 왜 "다음"이 안 눌리는지 알 수 있게 넣었다. 숫자는 서버 규칙(selectionRules) 값이다.
+function SectionLabel({
+  children,
+  min,
+  max,
+  className = '',
+}: {
+  children: string
+  min: number
+  max: number
+  className?: string
+}) {
   return (
     <p className={`pl-[12.5px] text-body2 text-black-500 ${className}`}>
       {children}
       <span className="text-red-500"> *</span>
+      <span className="ml-xs text-body3 text-black-300">
+        {min}~{max}개 선택
+      </span>
     </p>
   )
 }
