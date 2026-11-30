@@ -70,6 +70,7 @@
 | 2026-11-30 | **레벨 카드 진행 막대 = 1~9단계 중 몇 단계까지 왔는지(level/9). 기획이 의미를 정하지 않아 지금 프론트가 이렇게 화면을 구성했다.** 시안 모양(1단계에 약 1/3)과 다름. 기획이 의미를 정하면 `LevelCard.tsx`의 막대 너비만 바꾸면 됨 | 사용자 확정(Claude 추천안), 문서에 남겨 달라고 요청. 기획·디자인에 알릴 것 |
 | 2026-11-26 | **(→ 2026-11-30에 대체) 레벨 카드는 시안(첫 번째 배리언트) 그대로 "1단계 · 흙" 고정 화면으로 먼저 만든다.** 그림은 시안에 들어 있는 것(흙)만 쓰고, 단계별 그림·이름·문구·진행 막대 의미는 기획이 정하면 연결(코드에 TODO) | 사용자 확정. 기획이 로직을 아직 안 정함 → 사용자가 정해지면 알려 주기로 함 |
 | 2026-11-26 | **완료한 할 일에도 마감 일시 + D-n 칩을 보여준다**(시안 `components/todo-item.svg` 우선). 서버는 완료 항목에 `dueInDays: null`을 주므로 그때만 프론트가 `dueDate`의 날짜와 오늘(서울)로 계산. 마감 표시는 시안대로 `11/13 (금) 16:00` | 사용자 확정. 백엔드 Q-19 ③과 다름 → 기획 답이 나와도 시안이 우선 |
+| 2026-11-30 | **배포: Vercel, 주소 `https://unis-tilly.vercel.app`** (Vercel 팀 SCAmate·Hobby, 프로젝트 이름 `unis-tilly`, 저장소 `UNIS-Tilly/Frontend`의 `main` 자동 배포). 첫 배포 환경변수는 `VITE_GOOGLE_CLIENT_ID`, `VITE_GA_MEASUREMENT_ID`(Production만). `tilly-7dt7d1di2-…` 같은 배포별 주소는 매번 바뀌므로 등록에 쓰지 않는다 **(→ `vercel.json`은 2026-11-30에 추가함. 이후 상황은 7장 작업 로그)** | 사용자 확정. 처음 받은 `tilly-omega.vercel.app`은 Vercel 도메인 설정에서 `unis-tilly.vercel.app`으로 바꿈(`tilly.vercel.app`은 이미 사용 중). 환경변수 `VITE_GOOGLE_REDIRECT_URI`=`https://unis-tilly.vercel.app/auth/callback/google`(Config, Production), GA 스트림 주소도 반영함. **남은 일**: `vercel.json`(/api 전달·새로고침 404 방지, HTTPS 백엔드 주소 필요) → 백엔드 팀에 요청(CORS, `GOOGLE_REDIRECT_URI`, 구글 콘솔 리디렉션 URI, HTTPS 백엔드 주소) → 재배포 후 로그인·새로고침 유지 확인 |
 
 ## 4. 보류 중 (확정되기 전에는 구현하지 않는다)
 
