@@ -57,7 +57,7 @@ _inbox/       새로 내보낸 파일 임시 보관
 | insight-strength.svg | 인사이트 강점 카드 |
 | insight-recommendation.svg | 추천 행동 선택 항목 (선택/해제) |
 | plan-box.svg | 요금제 상태 카드 (프리미엄 이용 중 / 무료 이용 중) |
-| tilly-icon.svg | 탭 아이콘(새싹 그림, 512×512). 안에 1536×1024 PNG가 통째로 들어 있어 1.5MB → 64px PNG로 그려 `public/favicon.png`로 사용 (2026-12-03) |
+| tilly-icon.svg | **임시** 탭 아이콘(새싹 그림, 512×512, 정방형 로고가 오면 교체). 안에 1536×1024 PNG가 통째로 들어 있어 1.5MB → 64px PNG로 그려 `public/favicon.png`로 사용 (2026-12-03) |
 | level-card.svg | 홈 성장 단계 카드 3종 (1단계 흙 / 새싹 / 흙+새싹 그림). 그림은 `level-stages.svg`와 같은 PNG를 잘라 쓴다. 2·3번째는 문구가 맞지 않아 자리 채움으로 보임. 코드는 첫 번째의 배치를 쓰고 서버 레벨에 따라 그림·이름을 바꾼다. 진행 막대는 level/9(프론트가 정함, 2026-11-30) |
 
 ### screens
