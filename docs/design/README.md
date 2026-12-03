@@ -57,6 +57,7 @@ _inbox/       새로 내보낸 파일 임시 보관
 | insight-strength.svg | 인사이트 강점 카드 |
 | insight-recommendation.svg | 추천 행동 선택 항목 (선택/해제) |
 | plan-box.svg | 요금제 상태 카드 (프리미엄 이용 중 / 무료 이용 중) |
+| tilly-icon.svg | 탭 아이콘(새싹 그림, 512×512). 안에 1536×1024 PNG가 통째로 들어 있어 1.5MB → 64px PNG로 그려 `public/favicon.png`로 사용 (2026-12-03) |
 | level-card.svg | 홈 성장 단계 카드 3종 (1단계 흙 / 새싹 / 흙+새싹 그림). 그림은 `level-stages.svg`와 같은 PNG를 잘라 쓴다. 2·3번째는 문구가 맞지 않아 자리 채움으로 보임. 코드는 첫 번째의 배치를 쓰고 서버 레벨에 따라 그림·이름을 바꾼다. 진행 막대는 level/9(프론트가 정함, 2026-11-30) |
 
 ### screens
@@ -114,3 +115,4 @@ _inbox/       새로 내보낸 파일 임시 보관
 - **2026-11-26** 홈 알림 패널 `1-7-home-notification.svg` 추가. 디자이너 전언: ① 할 일 추가 모달은 할 일을 입력하기 전에는 버튼이 회색으로 막혀 있어야 함 ② 드롭다운: 오전/오후는 스크롤 없는 버전, 시·분은 스크롤 있는 버전. 시는 1~12시, 분은 0·5·10…55분(5분 단위) ③ 알림은 읽은 것 회색 배경, 안 읽은 것 흰 배경
 - **2026-11-30** `0-3-basic-information.svg` 갱신(내용은 같고 글자 굵기 정보가 추가됨: 성별 버튼 글자 SemiBold). 안내 팝업 6번째 장(`guide-popup-last.svg`)과 성장 그림 2종(`guide-growth-circle.svg`·`guide-growth-line.svg`, 피그마 이름 "Task row") 추가
 - **2026-12-03** 1차 피드백: 안내 팝업 6번째 장에 성장 그림 PNG(`guide-growth-circle.png`) 넣기 요청 → 반영
+- **2026-12-03** 1차 피드백: 브라우저 탭 아이콘을 `tilly-icon.svg`로 교체 요청 → 반영
