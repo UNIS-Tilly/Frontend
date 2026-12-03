@@ -82,8 +82,9 @@ export default function AddTaskModal({ assignedDate, task, onClose }: Props) {
   }
 
   return (
-    // 화면 전체를 덮는 투명한 층: 모달이 떠 있는 동안 뒤쪽 화면을 누르지 못하게 한다.
-    <div className="fixed inset-0 z-50 grid place-items-center">
+    // 화면 전체를 덮는 층: 모달이 떠 있는 동안 뒤쪽 화면을 누르지 못하게 하고,
+    // 뒤 화면을 어둡게(Black 500 50%) 한다. 디자이너 예시 시안(2026-12-03): 모달은 어둡게, 팝오버는 안 어둡게
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black-500/50">
       <form
         role="dialog"
         aria-modal="true"

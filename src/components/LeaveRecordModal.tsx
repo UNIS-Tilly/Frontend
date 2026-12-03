@@ -5,10 +5,10 @@ type Props = {
 
 // 저장에 실패해 저장 안 된 내용이 있을 때 화면을 떠나려 하면 뜨는 확인 팝업.
 // 시안: docs/design/screens/2-record/2-2-modal-stop-recording.svg (366×172)
-// 시안에 어두운 배경·그림자가 없어서, 팝업이 배경에 묻히지 않게 할 일 추가 모달과 같은 그림자를 썼다.
+// 시안에 그림자가 없어서 할 일 추가 모달과 같은 그림자를 썼다. 배경은 다른 모달과 같이 어둡게 한다(2026-12-03 디자인 피드백).
 export default function LeaveRecordModal({ onStay, onLeave }: Props) {
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center">
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black-500/50">
       <div
         role="alertdialog"
         aria-modal="true"
