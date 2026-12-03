@@ -33,7 +33,8 @@ export default function GrowthCelebration({ level, onClose }: Props) {
     <div
       role="status"
       onClick={onClose}
-      className="fixed inset-0 z-50 grid animate-growth-screen cursor-pointer place-items-center bg-page motion-reduce:animate-none"
+      // pb: 시안(2-3 record-complete, 1440×900)에서 내용이 화면 가운데보다 조금 위에 있어서 그만큼 올린다
+      className="fixed inset-0 z-50 grid animate-growth-screen cursor-pointer place-items-center bg-page pb-[39px] motion-reduce:animate-none"
     >
       <div className="flex flex-col items-center text-center">
         <img
@@ -41,7 +42,7 @@ export default function GrowthCelebration({ level, onClose }: Props) {
           alt=""
           className={`w-auto animate-growth-pop motion-reduce:animate-none ${stage.celebration.imageHeight}`}
         />
-        <p className="mt-[22px] text-h1 font-bold text-black-500">
+        <p className="mt-[28px] text-h1 font-bold text-black-500">
           {stage.celebration.title(me.data?.nickname ?? '')}
         </p>
         <p className="mt-xs text-h3 font-medium text-black-300">

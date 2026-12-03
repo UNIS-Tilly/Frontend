@@ -86,6 +86,7 @@ _inbox/       새로 내보낸 파일 임시 보관
 | 1-home/guide/guide-dots.svg, guide-button.svg | 안내 팝업 진행 점, 버튼 |
 | 2-record/2-1-record.svg | 기록 (업무별 짧은 메모, 하루 회고, Tilly 확장 질문 1/3, 기록 완료하기) |
 | 2-record/2-2-modal-stop-recording.svg | 기록 중단 확인 모달 |
+| 2-record/2-3-record-complete.png | 기록 완료 성장 연출 전체 화면(1440×900, 새싹 단계 예시). 피그마 SVG(1.5MB)를 캡처한 참고 PNG. 그림 위 끝 y316.5, 제목 기준선 498, 부제 기준선 537 |
 | 2-record/growth/growth-1~7-*.png | 기록 완료 후 성장 연출 프레임 7장(새싹·어린 나무·나무·열매·원두·커피 내리기·커피), 참고용 PNG. 레벨 2~8에 대응. 그림 + 제목 28px Bold + "벌써 N번이나 기록했어요." 20px Medium(Black 300). 5번의 "00 님"은 닉네임 자리. 피그마 SVG 원본은 장마다 원본 PNG가 통째로 들어 있어(1.5MB) 저장소에 넣지 않음 |
 | 3-archive/3-1-archive-view.svg | 아카이브 (기록 있음) |
 | 3-archive/3-2-archive-no-record.svg | 아카이브 (기록 없음) |
