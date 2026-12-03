@@ -67,6 +67,7 @@ _inbox/       새로 내보낸 파일 임시 보관
 | 0-signup/0-2-terms-agree.svg | 가입: 약관 동의 |
 | 0-signup/0-3-basic-information.svg | 가입: 기본 정보 (닉네임·성별·나이·퇴근 시간·현재/희망 직군·세부 직군, 1440×1588) |
 | 0-signup/0-4-capacities.svg | 가입: 얻고 싶은 역량 |
+| 0-signup/0-5-onboarding.svg | **가입 직후 서비스 안내 팝업 (새 형식, 601×404, 1번 장만)**: 그림 자리(회색 553×236) · 문구 24px · 건너뛰기 / 막대 점 / 파란 "다음". 아래 `1-home/guide/` 의 옛 팝업 시안을 대체 |
 | 1-home/1-1-home.svg | 홈 (캘린더, 흙 단계 카드, 이번 주 추천 행동, 할 일 체크리스트) |
 | 1-home/1-2-home-popover.svg | 홈: 할 일 ⋮ 메뉴가 열린 상태 (메뉴 자체는 이 파일에 없고 `popover-task-menu.svg`. 위치는 피그마 캡처 기준 ⋮ 아래 12px·오른쪽 4px 안쪽) |
 | 1-home/1-3-modal-todo-empty.svg | 할 일 추가 모달: 빈 상태 |
@@ -77,8 +78,8 @@ _inbox/       새로 내보낸 파일 임시 보관
 | 1-home/date-picker.svg | 날짜 선택 달력 |
 | 1-home/popover-task-menu.svg | 할 일 ⋮ 메뉴 팝오버 (수정 / 내일 하기 / 삭제) |
 | 1-home/level-stages.svg | 성장 단계 그림 9종 한 장 (흙→새싹→…→커피 받기). 안에 PNG가 들어 있음. 라벨을 뺀 그림을 잘라 `src/assets/level-*.png`로 사용 |
-| 1-home/guide/guide-popup.svg | 홈 기능 안내 팝업 1번째 장 ("출근 후 5분 체크리스트를 작성해요", 800×600) |
-| 1-home/guide/guide-popup-last.svg | 안내 팝업 6번째(마지막) 장 ("이제 TILLY와 함께 슬기로운 인턴 생활을 시작해 볼까요?", "시작하기"). 뒤 화면을 어둡게 덮음. 그림 자리는 비어 있고, 뒤에 비치는 기록 화면은 옛 시안 |
+| 1-home/guide/guide-popup.svg | (옛 형식, `0-5-onboarding.svg`로 대체) 홈 기능 안내 팝업 1번째 장 ("출근 후 5분 체크리스트를 작성해요", 800×600) |
+| 1-home/guide/guide-popup-last.svg | (옛 형식) 안내 팝업 6번째(마지막) 장 ("이제 TILLY와 함께 슬기로운 인턴 생활을 시작해 볼까요?", "시작하기"). 뒤 화면을 어둡게 덮음. 그림 자리는 비어 있고, 뒤에 비치는 기록 화면은 옛 시안 |
 | 1-home/guide/guide-growth-circle.svg | 안내 팝업용으로 보이는 성장 그림 (599×345, 흰 원 4개: 흙·새싹·나무·커피(파란 원), "기록이 쌓일수록 자라요") |
 | 1-home/guide/guide-growth-circle.png | 위 그림의 PNG(599×345, 피그마 이름 "Task row"). **안내 팝업 6번째 장 그림**으로 사용(`src/assets/onboarding-growth.png`로 복사, 2026-12-03) |
 | 1-home/guide/guide-growth-line.svg | 위 그림에서 원과 단계 이름이 없는 버전 (그림 + 점선) |
@@ -118,3 +119,4 @@ _inbox/       새로 내보낸 파일 임시 보관
 - **2026-12-03** 1차 피드백: 브라우저 탭 아이콘을 `tilly-icon.svg`로 교체 요청 → 반영
 - **2026-12-03** `0-2-terms-agree.svg` 갱신(1차 피드백): 약관 4줄 제목이 실제 약관 이름으로 바뀜(코드에는 11-30에 이미 반영), 약관 제목 글자색 Black 500 → **Black 300**, 글자 굵기 정보 추가. 화면 제목("기본 정보를 입력해 주세요.")과 "전체 동의하기" 갈색(`#3D2B1F`)은 그대로
 - **2026-12-03** `0-3-basic-information.svg` 갱신(1차 피드백): 희망 직군 아래에 **"세부 직군" 입력칸**(선택, "세부 직군을 입력해 주세요.") 추가, 화면 높이 1475 → 1588. 5-2 정보 수정 시안은 따로 오지 않았지만 같은 입력칸 부품이라 함께 적용
+- **2026-12-03** `0-5-onboarding.svg` 추가(1차 피드백): 서비스 안내 팝업의 새 형식. 옛 `guide-popup*.svg`를 대체
