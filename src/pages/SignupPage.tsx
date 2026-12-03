@@ -9,7 +9,7 @@ import TermsAgreeStep from '../components/TermsAgreeStep'
 import { useAuth } from '../hooks/useAuth'
 import { useProfileOptions } from '../hooks/useProfileOptions'
 import { trackEvent } from '../lib/analytics'
-import { selectValidCompetencies } from '../lib/profile'
+import { selectValidCompetencies, toJobDetail } from '../lib/profile'
 import { toTimeString } from '../lib/time'
 import type { SignupState } from '../types/auth'
 import type { BasicInfoForm } from '../types/user'
@@ -25,6 +25,7 @@ const EMPTY_BASIC_INFO: BasicInfoForm = {
   hour: null,
   minute: null,
   currentJobGroup: null,
+  currentJobDetailText: '',
   targetJobGroup: null,
 }
 
@@ -95,7 +96,7 @@ export default function SignupPage() {
         gender,
         age,
         currentJobGroup: basicInfo.currentJobGroup,
-        currentJobDetail: null, // 가입 화면에는 세부 직군 입력칸이 없다
+        currentJobDetail: toJobDetail(basicInfo.currentJobDetailText, basicInfo.currentJobGroup),
         targetJobGroup: basicInfo.targetJobGroup,
         competencies: validCompetencies,
       })
