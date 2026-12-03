@@ -81,7 +81,7 @@ _inbox/       새로 내보낸 파일 임시 보관
 | 1-home/guide/guide-popup.svg | (옛 형식, `0-5-onboarding.svg`로 대체) 홈 기능 안내 팝업 1번째 장 ("출근 후 5분 체크리스트를 작성해요", 800×600) |
 | 1-home/guide/guide-popup-last.svg | (옛 형식) 안내 팝업 6번째(마지막) 장 ("이제 TILLY와 함께 슬기로운 인턴 생활을 시작해 볼까요?", "시작하기"). 뒤 화면을 어둡게 덮음. 그림 자리는 비어 있고, 뒤에 비치는 기록 화면은 옛 시안 |
 | 1-home/guide/guide-growth-circle.svg | 안내 팝업용으로 보이는 성장 그림 (599×345, 흰 원 4개: 흙·새싹·나무·커피(파란 원), "기록이 쌓일수록 자라요") |
-| 1-home/guide/guide-growth-circle.png | 위 그림의 PNG(599×345, 피그마 이름 "Task row"). **안내 팝업 6번째 장 그림**으로 사용(`src/assets/onboarding-growth.png`로 복사, 2026-12-03) |
+| 1-home/guide/guide-growth-circle.png | 위 그림의 PNG(599×345, 피그마 이름 "Task row"). 참고용. 안내 팝업 6번째 장 그림은 PNG가 흐려서 위 SVG를 코드로 다시 그림(`OnboardingGrowthScene.tsx`, 그림 4개만 SVG 안 원본에서 잘라 `src/assets/onboarding-growth-*.png`, 2026-12-03) |
 | 1-home/guide/guide-growth-line.svg | 위 그림에서 원과 단계 이름이 없는 버전 (그림 + 점선) |
 | 1-home/guide/guide-dots.svg, guide-button.svg | 안내 팝업 진행 점, 버튼 |
 | 2-record/2-1-record.svg | 기록 (업무별 짧은 메모, 하루 회고, Tilly 확장 질문 1/3, 기록 완료하기) |
@@ -116,7 +116,7 @@ _inbox/       새로 내보낸 파일 임시 보관
 - **2026-11-26** 레벨 카드 컴포넌트(`level-card.svg`) 추가. 진행 막대 채움색은 시안의 `#C5EA54`에서 Primary/500으로 바뀜(디자이너 알림, 파일은 아직 옛 색)
 - **2026-11-26** 홈 알림 패널 `1-7-home-notification.svg` 추가. 디자이너 전언: ① 할 일 추가 모달은 할 일을 입력하기 전에는 버튼이 회색으로 막혀 있어야 함 ② 드롭다운: 오전/오후는 스크롤 없는 버전, 시·분은 스크롤 있는 버전. 시는 1~12시, 분은 0·5·10…55분(5분 단위) ③ 알림은 읽은 것 회색 배경, 안 읽은 것 흰 배경
 - **2026-11-30** `0-3-basic-information.svg` 갱신(내용은 같고 글자 굵기 정보가 추가됨: 성별 버튼 글자 SemiBold). 안내 팝업 6번째 장(`guide-popup-last.svg`)과 성장 그림 2종(`guide-growth-circle.svg`·`guide-growth-line.svg`, 피그마 이름 "Task row") 추가
-- **2026-12-03** 1차 피드백: 안내 팝업 6번째 장에 성장 그림 PNG(`guide-growth-circle.png`) 넣기 요청 → 반영
+- **2026-12-03** 1차 피드백: 안내 팝업 6번째 장에 성장 그림 PNG(`guide-growth-circle.png`) 넣기 요청 → 반영. 같은 날 PNG가 흐리다는 의견으로 SVG(`guide-growth-circle.svg`와 내용 같음) 기준 코드 그림으로 교체
 - **2026-12-03** 1차 피드백: 브라우저 탭 아이콘을 `tilly-icon.svg`로 교체 요청 → 반영
 - **2026-12-03** `0-2-terms-agree.svg` 갱신(1차 피드백): 약관 4줄 제목이 실제 약관 이름으로 바뀜(코드에는 11-30에 이미 반영), 약관 제목 글자색 Black 500 → **Black 300**, 글자 굵기 정보 추가. 화면 제목("기본 정보를 입력해 주세요.")과 "전체 동의하기" 갈색(`#3D2B1F`)은 그대로
 - **2026-12-03** `0-3-basic-information.svg` 갱신(1차 피드백): 희망 직군 아래에 **"세부 직군" 입력칸**(선택, "세부 직군을 입력해 주세요.") 추가, 화면 높이 1475 → 1588. 5-2 정보 수정 시안은 따로 오지 않았지만 같은 입력칸 부품이라 함께 적용
