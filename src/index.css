@@ -99,6 +99,32 @@
   --text-button--line-height: 1.6;
   --text-caption: 12px;
   --text-caption--line-height: 1.6;
+
+  /* 기록 완료 성장 연출(GrowthCelebration): 3초 동안 나타났다 사라지고, 그림은 살짝 커지며 나타난다 */
+  --animate-growth-screen: growth-screen 3s ease-in-out forwards;
+  --animate-growth-pop: growth-pop 0.6s ease-out;
+  @keyframes growth-screen {
+    0% {
+      opacity: 0;
+    }
+    10%,
+    85% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes growth-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
 }
 
 /* 본문 기본값: Body2 (16px / Medium / 행간 160%) */

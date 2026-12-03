@@ -1,5 +1,5 @@
 import type { useProfileOptions } from '../hooks/useProfileOptions'
-import { isAgeValid, NICKNAME_MAX_LENGTH } from '../lib/profile'
+import { isAgeValid, JOB_DETAIL_MAX_LENGTH, NICKNAME_MAX_LENGTH } from '../lib/profile'
 import { AM_PM_OPTIONS, HOUR_OPTIONS, MINUTE_OPTIONS } from '../lib/time'
 import type { BasicInfoForm } from '../types/user'
 import Dropdown from './Dropdown'
@@ -16,7 +16,7 @@ type Props = {
 // 시안 입력창 컴포넌트(inputbox.svg)의 오류 문구
 const INVALID_INPUT_MESSAGE = '입력값이 정확하지 않습니다.'
 
-// 기본 정보 입력칸 묶음: 닉네임 · 성별 · 나이 · 퇴근 시간 · 현재 직군 · 희망 직군.
+// 기본 정보 입력칸 묶음: 닉네임 · 성별 · 나이 · 퇴근 시간 · 현재 직군 · 희망 직군 · 세부 직군.
 // 가입 0-3 과 환경 설정의 정보 수정(5-2)에서 같이 쓴다. 두 시안의 모양과 간격이 같다.
 // 2026-11-26 사용자 결정으로 시안과 다르게 한 것:
 //  - 성별은 시안대로 남성/여성 2개만 (서버는 기타까지 3개)
@@ -139,6 +139,20 @@ export default function BasicInfoFields({ value, onChange, options }: Props) {
         query={options}
         selected={value.targetJobGroup}
         onSelect={(targetJobGroup) => onChange({ targetJobGroup })}
+      />
+
+      {/* 세부 직군 (선택). 2026-12-03 시안에 추가됨. 위치는 시안대로 희망 직군 아래지만,
+          서버에는 "재직 직군의 세부 직군"(currentJobDetail)으로 저장한다 — 희망 직군에는 세부 직군이 없다(사용자 확정). */}
+      <FieldLabel className="mt-2xl" htmlFor="currentJobDetail">
+        세부 직군
+      </FieldLabel>
+      <TextInput
+        id="currentJobDetail"
+        value={value.currentJobDetailText}
+        onChange={(currentJobDetailText) => onChange({ currentJobDetailText })}
+        maxLength={JOB_DETAIL_MAX_LENGTH}
+        placeholder="세부 직군을 입력해 주세요."
+        error={null}
       />
     </>
   )

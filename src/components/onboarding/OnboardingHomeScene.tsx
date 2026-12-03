@@ -2,6 +2,7 @@ import { useScene, type SceneStep } from '../../hooks/useScene'
 import type { Task } from '../../types/task'
 import Calendar from '../Calendar'
 import { LevelCardFrame, LevelContent } from '../LevelCard'
+import { RecordIcon } from '../MenuIcons'
 import { RecommendedActionFrame } from '../RecommendedActionCard'
 import TaskItem from '../TaskItem'
 import OnboardingStage from './OnboardingStage'
@@ -149,12 +150,18 @@ export default function OnboardingHomeScene() {
               />
             ))}
           </ul>
-          <span className="mt-auto flex h-[34px] w-fit items-center gap-[7px] rounded-full bg-primary-500 px-m text-button font-semibold text-white">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" className="size-4">
-              <path d="M8 13.333V2.667M2.667 8H13.333" strokeWidth={2} strokeLinecap="round" />
-            </svg>
-            할 일 추가하기
-          </span>
+          <div className="mt-auto flex gap-s">
+            <span className="flex h-[34px] items-center gap-[7px] rounded-full bg-primary-500 px-m text-button font-semibold text-white">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" className="size-4">
+                <path d="M8 13.333V2.667M2.667 8H13.333" strokeWidth={2} strokeLinecap="round" />
+              </svg>
+              할 일 추가하기
+            </span>
+            <span className="flex h-[34px] items-center gap-[7px] rounded-full bg-primary-100 px-m text-button font-semibold text-primary-600">
+              <RecordIcon className="size-4" />
+              경험 기록하기
+            </span>
+          </div>
         </div>
       </div>
 
