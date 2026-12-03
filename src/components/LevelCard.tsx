@@ -1,41 +1,19 @@
 import type { ReactNode } from 'react'
-import bigTreeImage from '../assets/level-big-tree.png'
-import brewingImage from '../assets/level-brewing.png'
-import coffeeImage from '../assets/level-coffee.png'
-import dryingImage from '../assets/level-drying.png'
-import fruitTreeImage from '../assets/level-fruit-tree.png'
-import harvestImage from '../assets/level-harvest.png'
-import soilImage from '../assets/level-soil.png'
-import sproutImage from '../assets/level-sprout.png'
-import youngTreeImage from '../assets/level-young-tree.png'
 import { useMe } from '../hooks/useMe'
-
-// 서버는 레벨 숫자(1~9)만 준다. 단계 이름과 그림은 시안(screens/1-home/level-stages.svg)대로 프론트가 붙인다.
-// 그림 크기: 1·2단계는 레벨 카드 시안 값, 3~9단계는 시안에 없어 2단계와 같은 높이(66px)로 맞췄다.
-const STAGES = [
-  { name: '흙', image: soilImage, size: 'h-[59px] w-[104px]' },
-  { name: '새싹', image: sproutImage, size: 'h-[66px] w-[74px]' },
-  { name: '어린 나무', image: youngTreeImage, size: 'h-[66px]' },
-  { name: '큰 나무', image: bigTreeImage, size: 'h-[66px]' },
-  { name: '열매 맺기', image: fruitTreeImage, size: 'h-[66px]' },
-  { name: '열매 수확', image: harvestImage, size: 'h-[66px]' },
-  { name: '열매 말림', image: dryingImage, size: 'h-[66px]' },
-  { name: '커피 내리기', image: brewingImage, size: 'h-[66px]' },
-  { name: '커피 받기', image: coffeeImage, size: 'h-[66px]' },
-]
+import { LEVEL_STAGES, toStageNumber } from '../lib/levelStages'
 
 // 홈 왼쪽 아래의 성장 단계 카드 (시안: docs/design/components/level-card.svg, 312×271).
-// 레벨은 퇴근 완료한 날이 하루 늘 때마다 +1 되고 9 다음은 1로 돌아간다(서버가 계산).
+// 레벨은 퇴근 완료한 날이 하루 늘 때마다 +1 되고 마지막 다음은 1로 돌아간다(서버가 계산).
 export default function LevelCard() {
   const me = useMe()
 
   return (
     <LevelCardFrame>
       {me.data ? (
-        <LevelContent level={me.data.level} />
+        <LevelContent level={me.data.level} nickname={me.data.nickname} />
       ) : me.isError ? (
         // 불러오기 실패 (시안에 없는 상태)
-        <div className="relative flex flex-1 flex-col items-center justify-center gap-xs px-l pb-l text-center">
+        <div className="relative flex flex-col items-center gap-xs px-l text-center">
           <p className="text-body3 text-black-300">{me.error.message}</p>
           <button
             type="button"
@@ -57,48 +35,34 @@ export default function LevelCard() {
   )
 }
 
-// 카드 틀(바탕 + 장식). 온보딩 안내의 예시 화면에서도 쓴다.
+// 카드 틀(바탕 + 장식). 내용은 위아래 가운데에 둔다(시안). 온보딩 안내의 예시 화면에서도 쓴다.
 export function LevelCardFrame({ children }: { children: ReactNode }) {
   return (
-    <section className="relative flex h-[271px] w-[312px] flex-col items-center overflow-hidden rounded-m bg-secondary-400 pt-[25px]">
+    <section className="relative flex h-[271px] w-[312px] flex-col items-center justify-center overflow-hidden rounded-m bg-secondary-400">
       <CardDecoration />
       {children}
     </section>
   )
 }
 
-export function LevelContent({ level }: { level: number }) {
-  // 서버 값은 1~9. 혹시 범위를 벗어나도 화면이 깨지지 않게 1단계 모양을 쓴다.
-  const stage = STAGES[level - 1] ?? STAGES[0]
+// 단계 배지 · 그림 · 이름 · 문구. 2026-12-03 시안에서 진행 막대가 빠졌다(사용자 확정).
+export function LevelContent({ level, nickname = '' }: { level: number; nickname?: string }) {
+  const stageNumber = toStageNumber(level)
+  const stage = LEVEL_STAGES[stageNumber - 1]
 
   return (
     <>
       {/* relative: 장식(absolute) 위에 내용이 올라오게 한다 */}
       <span className="relative grid h-[23px] place-items-center rounded-full bg-white px-[10px] text-body3 text-black-300">
-        {level}단계
+        {stageNumber}단계
       </span>
 
-      <img src={stage.image} alt="" className={`relative mt-l ${stage.size}`} />
+      <img src={stage.image} alt="" className={`relative mt-l ${stage.cardImageSize}`} />
 
       <p className="relative mt-[21px] text-h3 font-semibold text-black-500">{stage.name}</p>
-      {/* 문구는 시안에 하나뿐이라 모든 단계에서 같다 */}
-      <p className="relative text-body2 text-black-300">오늘의 경험을 하나씩 심어봐요!</p>
-
-      {/* 진행 막대: 1~9단계 중 몇 단계까지 왔는지(level/9). 기획이 의미를 정하지 않아 프론트가 이렇게 정했다.
-          (2026-11-30 결정) 시안: 바탕 196×8, 채움 높이 7 */}
-      <div
-        role="progressbar"
-        aria-label="성장 단계"
-        aria-valuemin={1}
-        aria-valuemax={STAGES.length}
-        aria-valuenow={level}
-        className="relative mt-auto mb-[39px] flex h-2 w-[196px] items-center rounded-full bg-gray-100"
-      >
-        <div
-          className="h-[7px] rounded-full bg-primary-500"
-          style={{ width: `${(level / STAGES.length) * 100}%` }}
-        />
-      </div>
+      <p className="relative text-center text-body2 whitespace-pre-line text-black-300">
+        {stage.description(nickname)}
+      </p>
     </>
   )
 }

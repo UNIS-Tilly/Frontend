@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError } from '../api/client'
 import { completeRecord, generateQuestions, saveDraft } from '../api/records'
 import { trackEvent } from '../lib/analytics'
+import { hasGrowthCelebration } from '../lib/levelStages'
 import { useAutoSave } from '../hooks/useAutoSave'
 import { useSaveBeforeLeave } from '../hooks/useSaveBeforeLeave'
 import { useToggleTask } from '../hooks/useToggleTask'
@@ -16,6 +17,7 @@ import type {
 } from '../types/record'
 import type { DailyTasks, Task } from '../types/task'
 import Checkbox from './Checkbox'
+import GrowthCelebration from './GrowthCelebration'
 import LeaveRecordModal from './LeaveRecordModal'
 import QuestionSection from './QuestionSection'
 import RecordCompleteButton from './RecordCompleteButton'
@@ -47,6 +49,9 @@ export default function RecordForm({ date, tasks, reflection, questions, summary
   const locked = summary.locked || rejectedByLock
   const [showToast, setShowToast] = useState(false)
   const closeToast = useCallback(() => setShowToast(false), [])
+  // 기록 완료 후 성장 연출에 보여 줄 새 레벨. null 이면 연출이 닫혀 있다.
+  const [celebrationLevel, setCelebrationLevel] = useState<number | null>(null)
+  const closeCelebration = useCallback(() => setCelebrationLevel(null), [])
 
   // 화면에서 고친 값만 따로 들고 있는다. 안 고친 칸은 서버 값을 그대로 보여 주고,
   // 서버 목록을 다시 불러와도(체크 등) 입력 중인 글자는 덮어써지지 않는다.
@@ -169,7 +174,9 @@ export default function RecordForm({ date, tasks, reflection, questions, summary
       rememberSaved(sent)
       void queryClient.invalidateQueries({ queryKey: ['me'] }) // 홈 레벨 카드
       void queryClient.invalidateQueries({ queryKey: ['archive'] }) // 아카이브 달력의 기록한 날짜
-      setShowToast(true)
+      // 성장 단계가 오르면 성장 연출(2026-12-03 기획 요청)을, 연출이 없는 단계(한 바퀴 돌아 1단계)면 기존 알림 문구를 보여 준다.
+      if (hasGrowthCelebration(result.level)) setCelebrationLevel(result.level)
+      else setShowToast(true)
     },
     onError: handleLockError,
   })
@@ -308,6 +315,9 @@ export default function RecordForm({ date, tasks, reflection, questions, summary
       />
 
       {showToast && <Toast message="기록을 완료했어요." onClose={closeToast} />}
+      {celebrationLevel !== null && (
+        <GrowthCelebration level={celebrationLevel} onClose={closeCelebration} />
+      )}
 
       {leaveGuard.askToLeave && (
         <LeaveRecordModal onStay={leaveGuard.stay} onLeave={leaveGuard.leave} />
