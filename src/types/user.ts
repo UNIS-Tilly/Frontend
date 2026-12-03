@@ -38,5 +38,6 @@ export type BasicInfoForm = {
   hour: string | null
   minute: string | null
   currentJobGroup: string | null
+  currentJobDetailText: string // 세부 직군 입력칸 글자 그대로 (비어 있으면 미입력)
   targetJobGroup: string | null
 }

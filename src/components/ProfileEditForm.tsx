@@ -7,6 +7,7 @@ import {
   isBasicInfoComplete,
   isCompetencySelectionValid,
   selectValidCompetencies,
+  toJobDetail,
 } from '../lib/profile'
 import { parseTimeString, toTimeString } from '../lib/time'
 import type { ProfileOptions } from '../types/meta'
@@ -27,17 +28,13 @@ function toBasicInfo(user: UserInfo): BasicInfoForm {
     hour: time?.hour ?? null,
     minute: time?.minute ?? null,
     currentJobGroup: user.currentJobGroup,
+    currentJobDetailText: user.currentJobDetail ?? '',
     targetJobGroup: user.targetJobGroup,
   }
 }
 
 // 입력칸의 값 → 서버에 보낼 값 (퇴근 시간은 API 가 따로라 나눠 둔다)
-function toRequest(
-  basicInfo: BasicInfoForm,
-  competencies: string[],
-  original: UserInfo,
-  options: ProfileOptions,
-) {
+function toRequest(basicInfo: BasicInfoForm, competencies: string[], options: ProfileOptions) {
   const { nickname, gender, ageText, amPm, hour, minute, currentJobGroup, targetJobGroup } =
     basicInfo
 
@@ -46,10 +43,8 @@ function toRequest(
     gender,
     age: ageText === '' ? null : Number(ageText),
     currentJobGroup,
-    // 세부 직군은 입력칸이 없어서, 재직 직군을 안 바꿨으면 저장된 값을 그대로 보내고
-    // 바꿨으면 비운다. (2026-11-30 결정. 안 보내면 서버에서 지워진다)
-    currentJobDetail:
-      currentJobGroup === original.currentJobGroup ? original.currentJobDetail : null,
+    // 세부 직군은 입력칸에 쓴 값 그대로 보낸다(2026-12-03 입력칸 추가). 전체 교체라 빼면 서버에서 지워진다.
+    currentJobDetail: toJobDetail(basicInfo.currentJobDetailText, currentJobGroup),
     targetJobGroup,
     // 정렬: 고른 순서만 다른 것은 "바뀌지 않음"으로 보기 위해
     competencies: selectValidCompetencies(competencies, options, targetJobGroup).sort(),
@@ -75,8 +70,8 @@ export default function ProfileEditForm({ user, options, optionsData }: Props) {
   const [basicInfo, setBasicInfo] = useState(() => toBasicInfo(user))
   const [competencies, setCompetencies] = useState(user.competencies)
 
-  const current = toRequest(basicInfo, competencies, original, optionsData)
-  const initial = toRequest(toBasicInfo(original), original.competencies, original, optionsData)
+  const current = toRequest(basicInfo, competencies, optionsData)
+  const initial = toRequest(toBasicInfo(original), original.competencies, optionsData)
   const changed = JSON.stringify(current) !== JSON.stringify(initial)
   const leaving = useConfirmLeave(changed)
 

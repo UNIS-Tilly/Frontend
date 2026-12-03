@@ -7,6 +7,14 @@ export const NICKNAME_MIN_LENGTH = 2 // 백엔드: 2~10자
 export const NICKNAME_MAX_LENGTH = 10
 export const AGE_MIN = 14 // 백엔드: 14~100 [임시]
 export const AGE_MAX = 100
+export const JOB_DETAIL_MAX_LENGTH = 30 // 백엔드: 세부 직군 최대 30자
+
+// 세부 직군 입력칸 → 서버에 보낼 값.
+// 서버 규칙(API_SPEC 4.2): 비어 있으면 null, 재직 직군 없이 세부 직군만 보내면 400 이라 그때도 null.
+export function toJobDetail(text: string, currentJobGroup: string | null): string | null {
+  const trimmed = text.trim()
+  return currentJobGroup === null || trimmed === '' ? null : trimmed
+}
 
 export function isNicknameValid(nickname: string): boolean {
   const { length } = nickname.trim()

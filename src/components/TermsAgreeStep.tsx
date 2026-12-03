@@ -56,7 +56,8 @@ export default function TermsAgreeStep({ onNext }: Props) {
                   role="checkbox"
                   aria-checked={agreed}
                   onClick={() => setAgreedIds((current) => toggleId(current, term.id))}
-                  className="flex flex-1 cursor-pointer items-center gap-m text-left text-body2 text-black-500"
+                  // 약관 제목은 Black 300 (2026-12-03 디자인 수정, "전체 동의하기"는 Black 500 그대로)
+                  className="flex flex-1 cursor-pointer items-center gap-m text-left text-body2 text-black-300"
                 >
                   <Checkbox checked={agreed} />
                   {term.title}
