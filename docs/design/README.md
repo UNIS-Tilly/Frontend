@@ -116,3 +116,4 @@ _inbox/       새로 내보낸 파일 임시 보관
 - **2026-11-30** `0-3-basic-information.svg` 갱신(내용은 같고 글자 굵기 정보가 추가됨: 성별 버튼 글자 SemiBold). 안내 팝업 6번째 장(`guide-popup-last.svg`)과 성장 그림 2종(`guide-growth-circle.svg`·`guide-growth-line.svg`, 피그마 이름 "Task row") 추가
 - **2026-12-03** 1차 피드백: 안내 팝업 6번째 장에 성장 그림 PNG(`guide-growth-circle.png`) 넣기 요청 → 반영
 - **2026-12-03** 1차 피드백: 브라우저 탭 아이콘을 `tilly-icon.svg`로 교체 요청 → 반영
+- **2026-12-03** `0-2-terms-agree.svg` 갱신(1차 피드백): 약관 4줄 제목이 실제 약관 이름으로 바뀜(코드에는 11-30에 이미 반영), 약관 제목 글자색 Black 500 → **Black 300**, 글자 굵기 정보 추가. 화면 제목("기본 정보를 입력해 주세요.")과 "전체 동의하기" 갈색(`#3D2B1F`)은 그대로
