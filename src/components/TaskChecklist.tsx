@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { useTaskMenuActions } from '../hooks/useTaskMenuActions'
 import { useTasks } from '../hooks/useTasks'
 import { useToggleTask } from '../hooks/useToggleTask'
 import { formatLongDate } from '../lib/date'
 import type { Task } from '../types/task'
 import AddTaskModal from './AddTaskModal'
+import { RecordIcon } from './MenuIcons'
 import TaskItem from './TaskItem'
 
 type Props = {
@@ -116,24 +118,38 @@ export default function TaskChecklist({ selectedDate }: Props) {
         </ul>
       )}
 
-      {/* "+ 할 일 추가하기" 버튼: 카드 맨 아래 왼쪽 (시안 146×34). 목록을 불러온 뒤에만 보인다 */}
+      {/* 카드 맨 아래 왼쪽 버튼 줄. 목록을 불러온 뒤에만 보인다 */}
       {data && (
-        <button
-          type="button"
-          onClick={() => setAddModalOpen(true)}
-          className="mt-auto flex h-[34px] w-fit cursor-pointer items-center gap-[7px] rounded-full bg-primary-500 px-m text-button font-semibold text-white"
-        >
-          <svg
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            className="size-4"
-            aria-hidden="true"
+        <div className="mt-auto flex gap-s">
+          {/* "+ 할 일 추가하기" (시안 146×34) */}
+          <button
+            type="button"
+            onClick={() => setAddModalOpen(true)}
+            className="flex h-[34px] cursor-pointer items-center gap-[7px] rounded-full bg-primary-500 px-m text-button font-semibold text-white"
           >
-            <path d="M8 13.333V2.667M2.667 8H13.333" strokeWidth={2} strokeLinecap="round" />
-          </svg>
-          할 일 추가하기
-        </button>
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              className="size-4"
+              aria-hidden="true"
+            >
+              <path d="M8 13.333V2.667M2.667 8H13.333" strokeWidth={2} strokeLinecap="round" />
+            </svg>
+            할 일 추가하기
+          </button>
+
+          {/* "경험 기록하기": 기록 화면으로 가는 길이 잘 안 보인다는 기획·디자인 피드백(2026-12-03)으로 추가.
+              홈에서 보고 있는 날짜의 기록으로 간다. 배경은 피드백 값(Primary 100),
+              글자색·연필 아이콘은 사이드바의 선택된 "기록" 메뉴와 맞췄다(시안 없음, 사용자 확정). */}
+          <Link
+            to={`/record?date=${selectedDate}`}
+            className="flex h-[34px] items-center gap-[7px] rounded-full bg-primary-100 px-m text-button font-semibold text-primary-600"
+          >
+            <RecordIcon className="size-4" />
+            경험 기록하기
+          </Link>
+        </div>
       )}
 
       {addModalOpen && (
