@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import growthImage from '../../assets/onboarding-growth.png'
 import OnboardingHomeScene from './OnboardingHomeScene'
 import OnboardingInsightScene from './OnboardingInsightScene'
 import OnboardingMemoScene from './OnboardingMemoScene'
@@ -17,10 +18,20 @@ const PAGES: Page[] = [
   { caption: '하루를 돌아보며 회고를 적어요', scene: <OnboardingReflectionScene /> },
   { caption: 'Tilly의 질문에 답하며 하루를 더 깊이 돌아봐요', scene: <OnboardingQuestionScene /> },
   { caption: '한 주의 기록을 인사이트로 확인해요', scene: <OnboardingInsightScene /> },
-  // 마지막 장의 그림 자리는 시안에서도 비어 있다.
+  // 마지막 장: 디자이너가 준 성장 그림(599×345, docs/design/screens/1-home/guide/guide-growth-circle.png).
+  // 그림 칸은 다른 장과 같은 크기로 둬서 장을 넘겨도 버튼이 움직이지 않게 하고,
+  // 그림은 원본 크기보다 키우면 흐려지므로 칸 가운데에 원본 비율(칸 너비 880px 기준 599px)로 둔다.
   {
     caption: '이제 TILLY와 함께\n슬기로운 인턴 생활을 시작해 볼까요?',
-    scene: <div className="aspect-[1440/900] w-full" />,
+    scene: (
+      <div className="grid aspect-[1440/900] w-full place-items-center">
+        <img
+          src={growthImage}
+          alt="흙에서 새싹, 나무, 커피로 자라는 성장 단계. 기록이 쌓일수록 자라요"
+          className="w-[68%]"
+        />
+      </div>
+    ),
   },
 ]
 
