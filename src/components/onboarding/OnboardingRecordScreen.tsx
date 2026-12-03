@@ -110,9 +110,9 @@ export default function OnboardingRecordScreen({
           </div>
 
           <div className="mt-2xl">
-            <p className="text-h3 font-semibold text-black">Tilly 확장 질문</p>
+            <p className="text-h3 font-semibold text-black">Today I Learned</p>
             <p className="mt-xs text-body3 text-black-300">
-              질문에 답하며 오늘 하루를 돌아볼 수 있어요.
+              질문에 답하며 오늘 업무를 돌아볼 수 있어요.
             </p>
           </div>
           {/* 실제 질문 카드를 그대로 쓴다. 누를 수 없는 그림이라 "입력 중" 테두리는 바깥에서 입힌다 */}

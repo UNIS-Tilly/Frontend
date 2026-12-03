@@ -48,8 +48,8 @@ function HomeContent({ initialDate }: { initialDate: string }) {
   const [selectedDate, setSelectedDate] = useState(initialDate)
 
   return (
-    // 여백은 시안(1440px) 좌표 기준: 상단 바 아래 21, 왼쪽 49, 오른쪽 60, 칸 사이 30
-    <div className="flex items-start gap-[30px] pt-[21px] pr-[60px] pb-2xl pl-[49px]">
+    // 여백은 시안(1440px, 2026-12-03 시작 위치 통일) 기준: 상단 바 아래 32, 왼쪽 32, 오른쪽 80, 칸 사이 24
+    <div className="flex items-start gap-l pt-xl pr-5xl pb-2xl pl-xl">
       {/* 왼쪽 칸: 캘린더 → 이번 주 추천 행동 카드 → 레벨 카드. 카드 사이 24px */}
       <div className="flex shrink-0 flex-col gap-l">
         <Calendar selectedDate={selectedDate} onSelect={setSelectedDate} />

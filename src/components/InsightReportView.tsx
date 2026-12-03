@@ -26,8 +26,8 @@ export default function InsightReportView({ date, onChangeDate }: Props) {
   const hasNextWeek = data !== undefined && data.weekEnd < getTodayInSeoul()
 
   return (
-    // 여백은 시안(1440px) 좌표 기준
-    <div className="flex flex-col pt-xl pr-[44px] pb-5xl pl-[46px]">
+    // 여백은 시안(1440px, 2026-12-03 시작 위치 통일) 기준: 상단 바 아래 32, 왼쪽 32, 오른쪽 80
+    <div className="flex flex-col pt-xl pr-5xl pb-5xl pl-xl">
       <div className="mx-auto flex w-[454px] items-center justify-between">
         <WeekButton
           label="이전 주"
@@ -92,7 +92,7 @@ function ReportBody({ week }: { week: WeeklyInsight }) {
         <p className="mt-[6px] text-body2 text-black-300">{report.subtitle}</p>
       </div>
 
-      <div className="mt-[38px] grid grid-cols-2 gap-[26px]">
+      <div className="mt-[38px] grid grid-cols-2 gap-m">
         <DailyAchievementChart achievement={report.weeklyAchievement} />
         <WeeklyFlowChart weeks={report.weeklyFlow} weekStart={week.weekStart} />
       </div>

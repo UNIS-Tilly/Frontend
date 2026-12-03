@@ -46,7 +46,8 @@ export default function TaskChecklist({ selectedDate }: Props) {
   const tasks = data ? [...data.incomplete, ...data.completed] : []
 
   return (
-    <section className="flex min-h-[696px] flex-1 flex-col rounded-m bg-white px-xl pt-l pb-xl">
+    // self-stretch: 시안처럼 아래 끝을 왼쪽 칸(캘린더·추천 행동·레벨 카드)의 아래 끝과 맞춘다. 할 일이 많으면 더 길어진다.
+    <section className="flex flex-1 flex-col self-stretch rounded-m bg-white px-xl pt-l pb-xl">
       <div className="flex items-center justify-between">
         <h2 className="text-h3 font-semibold">{formatLongDate(selectedDate)}</h2>
 

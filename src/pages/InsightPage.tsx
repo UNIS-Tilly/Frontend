@@ -21,8 +21,8 @@ export default function InsightPage() {
   }
 
   return (
-    // 여백은 시안(1440px) 좌표 기준: 상단 바 아래 28, 왼쪽 40, 오른쪽 60, 카드 사이 29
-    <div className="flex flex-col gap-[29px] pt-[28px] pr-[60px] pb-3xl pl-2xl">
+    // 여백은 시안(1440px, 2026-12-03 시작 위치 통일) 기준: 상단 바 아래 32, 왼쪽 32, 오른쪽 80, 카드 사이 24
+    <div className="flex flex-col gap-l pt-xl pr-5xl pb-3xl pl-xl">
       <InsightBanner />
       <InsightList />
     </div>
