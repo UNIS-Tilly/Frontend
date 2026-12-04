@@ -28,10 +28,10 @@ export default function AppLayout() {
   )
 
   return (
-    // min-w-[1024px]: 창을 이보다 좁히면 화면을 줄이지 않고 가로 스크롤이 생긴다.
-    // PC 창 줄임만 지원한다(2026-12-04 결정). 창을 줄이면 1280px 미만에서 사이드바가 먼저 접히고(아래 max-xl:),
+    // min-w-[860px]: 창을 이보다 좁히면 화면을 줄이지 않고 가로 스크롤이 생긴다.
+    // PC 창 줄임만 지원한다(2026-12-04 결정, 최소 폭 1024 → 860 으로 낮춤). 창을 줄이면 1280px 미만에서 사이드바가 먼저 접히고(아래 max-xl:),
     // 1180px 미만에서 내용 배치가 바뀐다(각 페이지의 max-compact:, 기준점은 index.css).
-    <div className="flex min-h-screen min-w-[1024px]">
+    <div className="flex min-h-screen min-w-[860px]">
       {/* 사이드바: 너비 256, 화면 높이만큼 고정(스크롤해도 따라온다)
           창이 1280px 보다 좁으면(max-xl) 아이콘만 남긴 88px 로 접어서 내용 칸을 넓힌다(2026-12-04 결정, 시안 없음).
           z-30: 접혔을 때 메뉴 이름 말풍선이 오른쪽 내용 위에 보이게 한다. */}
@@ -72,9 +72,10 @@ export default function AppLayout() {
 
       <div className="min-w-0 flex-1">
         {/* 상단 바: 화면 이름(왼쪽) + 알림 종 아이콘(오른쪽, 시안 x1335~1359 → 오른쪽 여백 81px)
+            max-compact:pr-xl: 좁은 창에서 화면 오른쪽 여백을 32로 줄일 때 알림 종도 같이 맞춘다.
             sticky top-0: 화면을 아래로 스크롤해도 상단 바는 맨 위에 붙어 있다(2026-12-04 디자인 피드백).
             z-40: 스크롤되는 내용(카드·드롭다운)보다 위에, 모달(z-50)보다는 아래에 그린다. */}
-        <header className="sticky top-0 z-40 flex h-[82px] items-center justify-between bg-white pr-[81px] pl-2xl">
+        <header className="sticky top-0 z-40 flex h-[82px] items-center justify-between bg-white pr-[81px] pl-2xl max-compact:pr-xl">
           <h1 className="text-h3 font-semibold">{currentMenu?.label}</h1>
           <NotificationBell />
         </header>

@@ -19,7 +19,8 @@ export default function SettingsPage() {
 
   return (
     // 여백은 시안(1440px, 2026-12-03 시작 위치 통일) 기준: 상단 바 아래 32, 왼쪽 32, 오른쪽 80(시안은 68이지만 다른 화면과 맞춤, 사용자 결정), 카드 사이 24
-    <div className="flex flex-col gap-l pt-xl pr-5xl pb-3xl pl-xl">
+    // 창이 1180px 보다 좁으면(max-compact:) 오른쪽 여백도 왼쪽과 같은 32로 줄인다.
+    <div className="flex flex-col gap-l pt-xl pr-5xl max-compact:pr-xl pb-3xl pl-xl">
       <AccountInfoCard />
 
       {/* 이용권: 요금제 기능이 백엔드·기획에 없어 시안 문구만 보여 주고, "이용권 관리" 링크는 뺐다. (2026-11-30 결정) */}

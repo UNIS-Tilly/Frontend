@@ -27,7 +27,8 @@ export default function InsightReportView({ date, onChangeDate }: Props) {
 
   return (
     // 여백은 시안(1440px, 2026-12-03 시작 위치 통일) 기준: 상단 바 아래 32, 왼쪽 32, 오른쪽 80
-    <div className="flex flex-col pt-xl pr-5xl pb-5xl pl-xl">
+    // 창이 1180px 보다 좁으면(max-compact:) 오른쪽 여백도 왼쪽과 같은 32로 줄인다.
+    <div className="flex flex-col pt-xl pr-5xl max-compact:pr-xl pb-5xl pl-xl">
       <div className="mx-auto flex w-[454px] items-center justify-between">
         <WeekButton
           label="이전 주"

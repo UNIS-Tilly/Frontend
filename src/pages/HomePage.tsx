@@ -49,10 +49,11 @@ function HomeContent({ initialDate }: { initialDate: string }) {
 
   return (
     // 여백은 시안(1440px, 2026-12-03 시작 위치 통일) 기준: 상단 바 아래 32, 왼쪽 32, 오른쪽 80, 칸 사이 24
+    // 창이 1180px 보다 좁으면(max-compact:) 오른쪽 여백도 왼쪽과 같은 32로 줄인다(2026-12-04 사용자 결정, 모든 화면 같음).
     // 창이 1180px 보다 좁으면(max-compact:) 두 칸이 나란히 들어가지 않아서 위아래로 쌓는다(2026-12-04, 시안 없음).
     // 그보다 넓은 1180~1280px 에서는 사이드바만 접히고 배치는 그대로다(AppLayout).
     //   위: 캘린더 | 추천 행동 + 레벨 카드,  아래: 할 일 카드(전체 너비)
-    <div className="flex items-start gap-l pt-xl pr-5xl pb-2xl pl-xl max-compact:flex-col max-compact:items-stretch">
+    <div className="flex items-start gap-l pt-xl pr-5xl max-compact:pr-xl pb-2xl pl-xl max-compact:flex-col max-compact:items-stretch">
       {/* 왼쪽 칸: 캘린더 → 이번 주 추천 행동 카드 → 레벨 카드. 카드 사이 24px */}
       <div className="flex shrink-0 flex-col gap-l max-compact:flex-row max-compact:items-start">
         <Calendar selectedDate={selectedDate} onSelect={setSelectedDate} />
