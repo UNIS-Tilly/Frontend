@@ -15,6 +15,7 @@ import type {
   RecordSummary,
 } from '../types/record'
 import type { DailyTasks, Task } from '../types/task'
+import AutoGrowTextarea from './AutoGrowTextarea'
 import Checkbox from './Checkbox'
 import GrowthCelebration from './GrowthCelebration'
 import LeaveRecordModal from './LeaveRecordModal'
@@ -231,7 +232,9 @@ export default function RecordForm({ date, tasks, reflection, questions, summary
                   {task.title}
                 </label>
               </div>
-              <input
+              {/* 메모가 길어지면 칸이 아래로 늘어나 전체 내용이 보인다(2026-12-04 디자인 피드백).
+                  한 줄일 때는 예전 입력칸과 같은 높이 48px(min-h-12), 줄바꿈(Enter)도 쓸 수 있다(아카이브도 줄바꿈을 그대로 보여 줌). */}
+              <AutoGrowTextarea
                 id={`memo-${task.id}`}
                 value={memoOf(task)}
                 onChange={(event) => {
@@ -241,7 +244,7 @@ export default function RecordForm({ date, tasks, reflection, questions, summary
                 readOnly={readOnly}
                 maxLength={MEMO_MAX_LENGTH}
                 placeholder="짧은 메모를 입력해 주세요."
-                className={`mt-s h-12 ${INPUT_STYLE}`}
+                className={`mt-s block min-h-12 resize-none overflow-hidden py-[10px] ${INPUT_STYLE}`}
               />
             </li>
           ))}
