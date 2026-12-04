@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useCloseOnOutside } from '../hooks/useCloseOnOutside'
 import { useCreateTask } from '../hooks/useCreateTask'
+import { useDragPosition } from '../hooks/useDragPosition'
 import { useUpdateTask } from '../hooks/useUpdateTask'
 import { formatFullDate, getDatePart } from '../lib/date'
 import {
@@ -26,7 +27,8 @@ const TITLE_MAX_LENGTH = 20 // 백엔드 규칙: 앞뒤 공백 제거 후 1~20�
 
 // 할 일 추가 모달. ⋮ 메뉴의 "수정"도 같은 모달을 쓰고, 제목·버튼 문구만 "할 일 수정"·"수정하기"로 바뀐다. (2026-11-30 결정)
 // 시안: docs/design/screens/1-home/1-3 ~ 1-6 (카드 520×438)
-// 시안에 모달 뒤 어두운 배경이 없어서, 그림자만 있는 카드를 화면 가운데에 띄운다.
+// 위치: 화면 가운데가 기본이지만, 분 선택 목록(아래로 336px)까지 화면에 들어가도록 필요하면 위로 올린다.
+// 제목 줄을 잡고 끌어서 옮길 수 있다. (2026-12-04 디자인 피드백)
 export default function AddTaskModal({ assignedDate, task, onClose }: Props) {
   // useState 의 처음 값은 모달이 열릴 때 한 번만 쓰인다. 수정이면 기존 값, 추가면 빈 칸에서 시작한다.
   const initialTime = task?.dueDate ? parseTimeString(task.dueDate.slice(11, 16)) : null
@@ -45,6 +47,9 @@ export default function AddTaskModal({ assignedDate, task, onClose }: Props) {
       : [...MINUTE_OPTIONS, { value: initialTime.minute, label: `${initialTime.minute}분` }].sort(
           (a, b) => Number(a.value) - Number(b.value),
         )
+
+  const formRef = useRef<HTMLFormElement>(null)
+  const drag = useDragPosition(formRef)
 
   const createTask = useCreateTask()
   const updateTask = useUpdateTask()
@@ -84,15 +89,27 @@ export default function AddTaskModal({ assignedDate, task, onClose }: Props) {
   return (
     // 화면 전체를 덮는 층: 모달이 떠 있는 동안 뒤쪽 화면을 누르지 못하게 하고,
     // 뒤 화면을 어둡게(Black 500 50%) 한다. 디자이너 예시 시안(2026-12-03): 모달은 어둡게, 팝오버는 안 어둡게
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black-500/50">
+    <div className="fixed inset-0 z-50 bg-black-500/50">
       <form
+        ref={formRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-task-title"
         onSubmit={handleSubmit}
-        className="w-[520px] rounded-l bg-white p-xl shadow-modal"
+        style={{
+          // 위 끝 = 화면 가운데 자리(모달 높이 438)와 "화면 높이 - 724"(분 목록 끝 684 + 아래 여백 40) 중 더 위쪽.
+          // 단, 화면 위에서 24px 보다 더 올라가지는 않는다.
+          top: 'clamp(24px, calc(100vh - 724px), calc((100vh - 438px) / 2))',
+          // 가로 가운데 정렬(-50%) + 끌어서 옮긴 만큼
+          transform: `translate(calc(-50% + ${drag.offset.x}px), ${drag.offset.y}px)`,
+        }}
+        className="absolute left-1/2 w-[520px] rounded-l bg-white p-xl shadow-modal"
       >
-        <div className="flex h-8 items-center justify-between">
+        {/* 제목 줄: 잡고 끌면 모달이 움직인다(손잡이). touch-none: 터치로 끌 때 화면이 같이 스크롤되지 않게 */}
+        <div
+          {...drag.handleProps}
+          className="flex h-8 cursor-move touch-none items-center justify-between select-none"
+        >
           {/* 시안 값: 22px SemiBold (디자인 시스템 글자 크기에 22px 는 없다) */}
           <h2 id="add-task-title" className="text-[22px] leading-[1.4] font-semibold">
             {task ? '할 일 수정' : '할 일 추가'}
