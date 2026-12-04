@@ -28,7 +28,9 @@ export default function AppLayout() {
   )
 
   return (
-    <div className="flex min-h-screen">
+    // min-w-[1024px]: 창을 이보다 좁히면 화면을 줄이지 않고 가로 스크롤이 생긴다.
+    // PC 창 줄임만 지원한다(2026-12-04 결정). 1024~1280px 에서 배치가 바뀌는 화면은 각 페이지의 max-xl: 클래스를 본다.
+    <div className="flex min-h-screen min-w-[1024px]">
       {/* 사이드바: 너비 256, 화면 높이만큼 고정(스크롤해도 따라온다) */}
       <aside className="sticky top-0 h-screen w-64 shrink-0 bg-white px-xl pt-xl">
         <img src={logoUrl} alt="TILLY" className="h-[19px] w-[85px]" />

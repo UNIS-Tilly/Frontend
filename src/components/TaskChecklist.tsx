@@ -47,7 +47,9 @@ export default function TaskChecklist({ selectedDate }: Props) {
 
   return (
     // self-stretch: 시안처럼 아래 끝을 왼쪽 칸(캘린더·추천 행동·레벨 카드)의 아래 끝과 맞춘다. 할 일이 많으면 더 길어진다.
-    <section className="flex flex-1 flex-col self-stretch rounded-m bg-white px-xl pt-l pb-xl">
+    // min-w-0: 창이 좁아지면 카드도 같이 좁아지게 한다(없으면 표 머리글 너비만큼 버티다가 화면 밖으로 밀려난다).
+    // max-xl:min-h: 좁은 창에서 위아래로 쌓였을 때 할 일이 없어도 카드가 너무 납작해지지 않게 한다.
+    <section className="flex min-w-0 flex-1 flex-col self-stretch rounded-m bg-white px-xl pt-l pb-xl max-xl:min-h-[400px]">
       <div className="flex items-center justify-between">
         <h2 className="text-h3 font-semibold">{formatLongDate(selectedDate)}</h2>
 
