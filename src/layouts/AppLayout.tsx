@@ -57,8 +57,10 @@ export default function AppLayout() {
       </aside>
 
       <div className="min-w-0 flex-1">
-        {/* 상단 바: 화면 이름(왼쪽) + 알림 종 아이콘(오른쪽, 시안 x1335~1359 → 오른쪽 여백 81px) */}
-        <header className="flex h-[82px] items-center justify-between bg-white pr-[81px] pl-2xl">
+        {/* 상단 바: 화면 이름(왼쪽) + 알림 종 아이콘(오른쪽, 시안 x1335~1359 → 오른쪽 여백 81px)
+            sticky top-0: 화면을 아래로 스크롤해도 상단 바는 맨 위에 붙어 있다(2026-12-04 디자인 피드백).
+            z-40: 스크롤되는 내용(카드·드롭다운)보다 위에, 모달(z-50)보다는 아래에 그린다. */}
+        <header className="sticky top-0 z-40 flex h-[82px] items-center justify-between bg-white pr-[81px] pl-2xl">
           <h1 className="text-h3 font-semibold">{currentMenu?.label}</h1>
           <NotificationBell />
         </header>
