@@ -43,7 +43,8 @@ export default function GrowthCelebration({ level, onClose }: Props) {
           className={`w-auto animate-growth-pop motion-reduce:animate-none ${stage.celebration.imageHeight}`}
         />
         <p className="mt-[28px] text-h1 font-bold text-black-500">
-          {stage.celebration.title(me.data?.nickname ?? '')}
+          {/* 레벨 카드와 같은 문구. 카드에서는 좁아서 두 줄로 나눈 문구(6단계)도 여기서는 한 줄로 보여 준다 */}
+          {stage.description(me.data?.nickname ?? '').replace('\n', ' ')}
         </p>
         <p className="mt-xs text-h3 font-medium text-black-300">
           벌써 {recordCount}번이나 기록했어요.
