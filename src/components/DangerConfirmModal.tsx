@@ -13,7 +13,7 @@ type Props = {
 
 // 되돌리기 어려운 동작(로그아웃·탈퇴·수정 내용 버리기) 전에 한 번 더 묻는 팝업.
 // 시안: docs/design/screens/5-settings/modal-logout.svg, modal-delete-account.svg (366×172)
-// 시안에 어두운 배경이 없어 다른 팝업처럼 그림자만 둔다.
+// 배경은 다른 모달과 같이 어둡게 한다(2026-12-03 디자인 피드백).
 export default function DangerConfirmModal({
   title,
   description,
@@ -25,7 +25,7 @@ export default function DangerConfirmModal({
   children,
 }: Props) {
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center">
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black-500/50">
       {/* form: 입력칸에서 Enter 를 눌러도 빨간 버튼과 같이 동작한다 (버튼이 막혀 있으면 아무 일도 없다) */}
       <form
         role="alertdialog"

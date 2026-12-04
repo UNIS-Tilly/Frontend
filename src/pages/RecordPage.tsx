@@ -10,7 +10,7 @@ export default function RecordPage() {
   const [selectedDate, selectDate] = useSelectedDate()
 
   return (
-    // 여백은 시안(1440px) 좌표 기준: 상단 바 아래 32, 왼쪽 32, 오른쪽 80, 칸 사이 24
+    // 여백은 시안(1440px, 2026-12-03 시작 위치 통일) 기준: 상단 바 아래 32, 왼쪽 32, 오른쪽 80, 칸 사이 24
     <div className="flex items-start gap-l pt-xl pr-5xl pb-5xl pl-xl">
       <div className="shrink-0">
         {/* key: 화살표로 날짜를 넘겨 다른 달이 되면 캘린더도 그 달을 보여 주게 새로 만든다 */}

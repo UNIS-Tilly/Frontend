@@ -73,8 +73,8 @@ function AccountInfo({ user, options }: { user: UserInfo; options: ProfileOption
     .join(', ')
 
   return (
-    // 두 칸: 왼쪽 420px, 세로 구분선, 오른쪽
-    <div className="mt-l flex">
+    // 두 칸: 왼쪽 420px, 세로 구분선, 오른쪽. 창이 1280px 보다 좁으면(max-xl:) 두 칸을 위아래로 쌓는다.
+    <div className="mt-l flex max-xl:flex-col max-xl:gap-l">
       <InfoList
         className="w-[420px] shrink-0"
         rows={[
@@ -85,7 +85,7 @@ function AccountInfo({ user, options }: { user: UserInfo; options: ProfileOption
         ]}
       />
       <InfoList
-        className="min-w-0 flex-1 border-l border-gray-300 pl-[55px]"
+        className="min-w-0 flex-1 border-l border-gray-300 pl-[55px] max-xl:border-l-0 max-xl:pl-0"
         rows={[
           ['퇴근 시간', user.workEndTime ? formatKoreanTime(user.workEndTime) : undefined],
           ['재직 직군', labelOf(options.jobGroups, user.currentJobGroup)],

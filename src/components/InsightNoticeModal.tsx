@@ -6,10 +6,10 @@ type Props = {
 
 // 지금 분석을 요청할 수 없을 때의 안내 팝업.
 // 시안: docs/design/screens/4-insight/4-1-1-modal-before-friday.svg, 4-1-2-modal-no-report.svg (366×172)
-// "취소"와 "확인" 모두 닫기만 한다. (2026-11-30 결정) 시안에 어두운 배경이 없어 그림자만 둔다.
+// "취소"와 "확인" 모두 닫기만 한다. (2026-11-30 결정) 배경은 다른 모달과 같이 어둡게 한다(2026-12-03 디자인 피드백).
 export default function InsightNoticeModal({ title, description, onClose }: Props) {
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center">
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black-500/50">
       <div
         role="alertdialog"
         aria-modal="true"

@@ -6,7 +6,6 @@ import { trackEvent } from '../lib/analytics'
 import { hasGrowthCelebration } from '../lib/levelStages'
 import { useAutoSave } from '../hooks/useAutoSave'
 import { useSaveBeforeLeave } from '../hooks/useSaveBeforeLeave'
-import { useToggleTask } from '../hooks/useToggleTask'
 import type {
   AnswerState,
   DailyQuestions,
@@ -16,6 +15,7 @@ import type {
   RecordSummary,
 } from '../types/record'
 import type { DailyTasks, Task } from '../types/task'
+import AutoGrowTextarea from './AutoGrowTextarea'
 import Checkbox from './Checkbox'
 import GrowthCelebration from './GrowthCelebration'
 import LeaveRecordModal from './LeaveRecordModal'
@@ -42,8 +42,6 @@ type Props = {
 // 시안: docs/design/screens/2-record/2-1-record.svg
 export default function RecordForm({ date, tasks, reflection, questions, summary }: Props) {
   const queryClient = useQueryClient()
-  const toggleTask = useToggleTask(date)
-  const [toggleError, setToggleError] = useState<string | null>(null)
   // 화면을 열어 둔 사이에 잠긴 경우: 저장 요청이 409 RECORD_LOCKED 를 받으면 알게 된다.
   const [rejectedByLock, setRejectedByLock] = useState(false)
   const locked = summary.locked || rejectedByLock
@@ -190,14 +188,6 @@ export default function RecordForm({ date, tasks, reflection, questions, summary
     saveOnUnload: () => void saveDraft(date, { manual: false, ...content }, true).catch(() => {}),
   })
 
-  const handleToggle = (task: Task) => {
-    setToggleError(null)
-    toggleTask.mutate(
-      { task, completed: !task.completed },
-      { onError: (error) => setToggleError(error.message) },
-    )
-  }
-
   return (
     <>
       {locked && (
@@ -220,12 +210,6 @@ export default function RecordForm({ date, tasks, reflection, questions, summary
         {!locked && <SaveStatus status={autoSave.status} onRetry={() => void autoSave.flush()} />}
       </div>
 
-      {toggleError && (
-        <p role="alert" className="mt-xs text-body3 text-danger">
-          {toggleError}
-        </p>
-      )}
-
       {sortedTasks.length === 0 ? (
         // 할 일이 없는 날 (시안에 없는 상태)
         <p className="mt-l text-body2 text-black-300">
@@ -236,22 +220,21 @@ export default function RecordForm({ date, tasks, reflection, questions, summary
           {sortedTasks.map((task) => (
             <li key={task.id}>
               <div className="flex items-center gap-s">
-                <button
-                  type="button"
-                  role="checkbox"
-                  aria-checked={task.completed}
-                  aria-label={`${task.title} 완료 여부`}
-                  disabled={readOnly}
-                  onClick={() => handleToggle(task)}
-                  className="grid shrink-0 cursor-pointer disabled:cursor-default"
+                {/* 완료 여부는 보여 주기만 한다. 완료 체크는 홈에서만 바꾼다(2026-12-04 디자인 전언) */}
+                <span
+                  role="img"
+                  aria-label={task.completed ? '완료한 업무' : '완료하지 않은 업무'}
+                  className="grid shrink-0"
                 >
                   <Checkbox checked={task.completed} />
-                </button>
+                </span>
                 <label htmlFor={`memo-${task.id}`} className="text-body1 text-black-500">
                   {task.title}
                 </label>
               </div>
-              <input
+              {/* 메모가 길어지면 칸이 아래로 늘어나 전체 내용이 보인다(2026-12-04 디자인 피드백).
+                  한 줄일 때는 예전 입력칸과 같은 높이 48px(min-h-12), 줄바꿈(Enter)도 쓸 수 있다(아카이브도 줄바꿈을 그대로 보여 줌). */}
+              <AutoGrowTextarea
                 id={`memo-${task.id}`}
                 value={memoOf(task)}
                 onChange={(event) => {
@@ -261,7 +244,7 @@ export default function RecordForm({ date, tasks, reflection, questions, summary
                 readOnly={readOnly}
                 maxLength={MEMO_MAX_LENGTH}
                 placeholder="짧은 메모를 입력해 주세요."
-                className={`mt-s h-12 ${INPUT_STYLE}`}
+                className={`mt-s block min-h-12 resize-none overflow-hidden py-[10px] ${INPUT_STYLE}`}
               />
             </li>
           ))}

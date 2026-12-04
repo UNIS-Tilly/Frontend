@@ -33,7 +33,8 @@ export default function GrowthCelebration({ level, onClose }: Props) {
     <div
       role="status"
       onClick={onClose}
-      className="fixed inset-0 z-50 grid animate-growth-screen cursor-pointer place-items-center bg-page motion-reduce:animate-none"
+      // pb: 시안(2-3 record-complete, 1440×900)에서 내용이 화면 가운데보다 조금 위에 있어서 그만큼 올린다
+      className="fixed inset-0 z-50 grid animate-growth-screen cursor-pointer place-items-center bg-page pb-[39px] motion-reduce:animate-none"
     >
       <div className="flex flex-col items-center text-center">
         <img
@@ -41,8 +42,9 @@ export default function GrowthCelebration({ level, onClose }: Props) {
           alt=""
           className={`w-auto animate-growth-pop motion-reduce:animate-none ${stage.celebration.imageHeight}`}
         />
-        <p className="mt-[22px] text-h1 font-bold text-black-500">
-          {stage.celebration.title(me.data?.nickname ?? '')}
+        <p className="mt-[28px] text-h1 font-bold text-black-500">
+          {/* 레벨 카드와 같은 문구. 카드에서는 좁아서 두 줄로 나눈 문구(6단계)도 여기서는 한 줄로 보여 준다 */}
+          {stage.description(me.data?.nickname ?? '').replace('\n', ' ')}
         </p>
         <p className="mt-xs text-h3 font-medium text-black-300">
           벌써 {recordCount}번이나 기록했어요.
