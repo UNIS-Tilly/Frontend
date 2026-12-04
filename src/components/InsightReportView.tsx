@@ -92,8 +92,8 @@ function ReportBody({ week }: { week: WeeklyInsight }) {
         <p className="mt-[6px] text-body2 text-black-300">{report.subtitle}</p>
       </div>
 
-      {/* 창이 1280px 보다 좁으면 그래프 두 개를 위아래로 쌓는다(나란히 두면 주별 그래프 글자가 겹친다) */}
-      <div className="mt-[38px] grid grid-cols-2 gap-m max-xl:grid-cols-1">
+      {/* 창이 1180px 보다 좁으면 그래프 두 개를 위아래로 쌓는다(나란히 두면 주별 그래프 글자가 겹친다) */}
+      <div className="mt-[38px] grid grid-cols-2 gap-m max-compact:grid-cols-1">
         <DailyAchievementChart achievement={report.weeklyAchievement} />
         <WeeklyFlowChart weeks={report.weeklyFlow} weekStart={week.weekStart} />
       </div>
