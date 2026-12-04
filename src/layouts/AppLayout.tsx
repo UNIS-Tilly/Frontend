@@ -28,7 +28,9 @@ export default function AppLayout() {
   )
 
   return (
-    <div className="flex min-h-screen">
+    // min-w-[1024px]: 창을 이보다 좁히면 화면을 줄이지 않고 가로 스크롤이 생긴다.
+    // PC 창 줄임만 지원한다(2026-12-04 결정). 1024~1280px 에서 배치가 바뀌는 화면은 각 페이지의 max-xl: 클래스를 본다.
+    <div className="flex min-h-screen min-w-[1024px]">
       {/* 사이드바: 너비 256, 화면 높이만큼 고정(스크롤해도 따라온다) */}
       <aside className="sticky top-0 h-screen w-64 shrink-0 bg-white px-xl pt-xl">
         <img src={logoUrl} alt="TILLY" className="h-[19px] w-[85px]" />
@@ -55,8 +57,10 @@ export default function AppLayout() {
       </aside>
 
       <div className="min-w-0 flex-1">
-        {/* 상단 바: 화면 이름(왼쪽) + 알림 종 아이콘(오른쪽, 시안 x1335~1359 → 오른쪽 여백 81px) */}
-        <header className="flex h-[82px] items-center justify-between bg-white pr-[81px] pl-2xl">
+        {/* 상단 바: 화면 이름(왼쪽) + 알림 종 아이콘(오른쪽, 시안 x1335~1359 → 오른쪽 여백 81px)
+            sticky top-0: 화면을 아래로 스크롤해도 상단 바는 맨 위에 붙어 있다(2026-12-04 디자인 피드백).
+            z-40: 스크롤되는 내용(카드·드롭다운)보다 위에, 모달(z-50)보다는 아래에 그린다. */}
+        <header className="sticky top-0 z-40 flex h-[82px] items-center justify-between bg-white pr-[81px] pl-2xl">
           <h1 className="text-h3 font-semibold">{currentMenu?.label}</h1>
           <NotificationBell />
         </header>

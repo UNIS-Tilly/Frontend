@@ -111,8 +111,8 @@ export default function ArchiveDetail({ date }: { date: string }) {
       {dayQuestions.length > 0 && (
         <>
           <SectionTitle
-            title="Tilly 확장 질문"
-            description="질문에 답하며 오늘 하루를 돌아볼 수 있어요."
+            title="Today I Learned"
+            description="질문에 답하며 오늘 업무를 돌아볼 수 있어요."
             titleSize="text-h3"
             className="mt-2xl"
           />

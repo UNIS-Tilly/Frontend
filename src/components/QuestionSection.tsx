@@ -19,8 +19,8 @@ type Props = {
 export default function QuestionSection({ questions, locked, ...rest }: Props) {
   return (
     <div className="mt-2xl">
-      <h2 className="text-h3 font-semibold text-black">Tilly 확장 질문</h2>
-      <p className="mt-xs text-body3 text-black-300">질문에 답하며 오늘 하루를 돌아볼 수 있어요.</p>
+      <h2 className="text-h3 font-semibold text-black">Today I Learned</h2>
+      <p className="mt-xs text-body3 text-black-300">질문에 답하며 오늘 업무를 돌아볼 수 있어요.</p>
 
       <div className="mt-l mr-2xs">
         {questions.length > 0 ? (
