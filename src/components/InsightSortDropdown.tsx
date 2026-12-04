@@ -13,6 +13,7 @@ type Props = {
 }
 
 // 인사이트 목록의 정렬 선택. 시안: docs/design/components/insight-sort-dropdown.svg (109×32)
+// 글자 크기는 2026-12-04 디자인 피드백으로 Body2(16) → Body3(14)
 export default function InsightSortDropdown({ value, onChange }: Props) {
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -25,7 +26,7 @@ export default function InsightSortDropdown({ value, onChange }: Props) {
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
-        className="flex h-8 w-full cursor-pointer items-center justify-between rounded-s border border-gray-400 bg-white pr-s pl-s text-body2 text-black-500"
+        className="flex h-8 w-full cursor-pointer items-center justify-between rounded-s border border-gray-400 bg-white pr-s pl-s text-body3 text-black-500"
       >
         {OPTIONS.find((option) => option.value === value)?.label}
         <svg
@@ -60,7 +61,7 @@ export default function InsightSortDropdown({ value, onChange }: Props) {
                   onChange(option.value)
                   setOpen(false)
                 }}
-                className="flex h-[34px] w-full cursor-pointer items-center pl-s text-body2 text-black-300 hover:bg-gray-100"
+                className="flex h-[34px] w-full cursor-pointer items-center pl-s text-body3 text-black-300 hover:bg-gray-100"
               >
                 {option.label}
               </button>

@@ -31,9 +31,13 @@ export default function AppLayout() {
     // min-w-[1024px]: 창을 이보다 좁히면 화면을 줄이지 않고 가로 스크롤이 생긴다.
     // PC 창 줄임만 지원한다(2026-12-04 결정). 1024~1280px 에서 배치가 바뀌는 화면은 각 페이지의 max-xl: 클래스를 본다.
     <div className="flex min-h-screen min-w-[1024px]">
-      {/* 사이드바: 너비 256, 화면 높이만큼 고정(스크롤해도 따라온다) */}
-      <aside className="sticky top-0 h-screen w-64 shrink-0 bg-white px-xl pt-xl">
-        <img src={logoUrl} alt="TILLY" className="h-[19px] w-[85px]" />
+      {/* 사이드바: 너비 256, 화면 높이만큼 고정(스크롤해도 따라온다)
+          창이 1280px 보다 좁으면(max-xl) 아이콘만 남긴 88px 로 접어서 내용 칸을 넓힌다(2026-12-04 결정, 시안 없음).
+          z-30: 접혔을 때 메뉴 이름 말풍선이 오른쪽 내용 위에 보이게 한다. */}
+      <aside className="sticky top-0 z-30 h-screen w-64 shrink-0 bg-white px-xl pt-xl max-xl:w-[88px] max-xl:px-[21px]">
+        <img src={logoUrl} alt="TILLY" className="h-[19px] w-[85px] max-xl:hidden" />
+        {/* 접혔을 때는 글자 로고가 들어가지 않아서 새싹 아이콘(브라우저 탭 아이콘과 같은 그림)을 보여 준다 */}
+        <img src="/favicon.png" alt="TILLY" className="mx-auto hidden size-8 max-xl:block" />
 
         <nav className="mt-xl flex flex-col gap-xs">
           {MENUS.map(({ to, label, end, Icon }) => (
@@ -43,14 +47,23 @@ export default function AppLayout() {
               end={end}
               className={({ isActive }) =>
                 // 아이콘 위치(x43)와 글자 위치(x78)를 시안 좌표에 맞춘 값이라 11px 이다
-                `flex items-center gap-[11px] rounded-s px-[11px] py-xs text-body2 ${
+                // group: 접혔을 때 마우스를 올리면 안쪽 말풍선을 보여 주려고 붙인다
+                `group relative flex items-center gap-[11px] rounded-s px-[11px] py-xs text-body2 ${
                   isActive ? 'bg-primary-100 text-primary-600' : 'text-black-500'
                 }`
               }
             >
               {/* 아이콘은 글자 색(currentColor)을 따라가서 선택된 메뉴만 파랗게 보인다 */}
-              <Icon className="size-6" />
-              {label}
+              <Icon className="size-6 shrink-0" />
+              {/* 접혔을 때 메뉴 이름은 화면에서만 숨기고(sr-only) 화면 읽기 프로그램에는 그대로 읽힌다 */}
+              <span className="max-xl:sr-only">{label}</span>
+              {/* 접혔을 때만: 마우스를 올리면 아이콘 오른쪽에 메뉴 이름 말풍선 */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-full ml-xs hidden -translate-y-1/2 rounded-s bg-black-500 px-xs py-2xs text-caption whitespace-nowrap text-white max-xl:group-hover:block"
+              >
+                {label}
+              </span>
             </NavLink>
           ))}
         </nav>
