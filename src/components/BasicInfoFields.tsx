@@ -146,6 +146,8 @@ export default function BasicInfoFields({ value, onChange, options }: Props) {
       <FieldLabel className="mt-2xl" htmlFor="currentJobDetail">
         세부 직군
       </FieldLabel>
+      {/* 예시 문구(2차 피드백 2026-12-06 시안): 입력칸 안(placeholder)도 제목 옆 괄호도 아닌, 제목 아래 회색 안내 글씨. 희망 직군 안내와 같은 스타일 */}
+      <p className="mt-2xs pl-[11.5px] text-body3 text-black-300">ex. 광고 AE, UI 디자이너</p>
       <TextInput
         id="currentJobDetail"
         value={value.currentJobDetailText}
