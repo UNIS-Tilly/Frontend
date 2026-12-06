@@ -9,6 +9,7 @@ import type { UserInfo } from '../types/user'
 const EMPTY = '-'
 
 // 설정 화면의 "계정 정보" 카드. 시안: 5-1-settings.svg 위쪽 카드 (1084×276)
+// 2차 피드백(2026-12-06) 시안: 성별 줄을 없애고(가입·정보 수정에서는 그대로 입력) 세부 직군 줄을 추가, 퇴근 시간은 왼쪽 칸으로 옮김
 export default function AccountInfoCard() {
   const me = useMe()
   // 서버는 직군·역량을 코드로 주므로, 화면에 보여 줄 이름은 선택지에서 찾는다.
@@ -80,16 +81,17 @@ function AccountInfo({ user, options }: { user: UserInfo; options: ProfileOption
         rows={[
           ['가입 이메일', user.email],
           ['닉네임', user.nickname],
-          ['성별', labelOf(options.genders, user.gender)],
           ['나이', user.age === null ? undefined : `만 ${user.age}세`],
+          ['퇴근 시간', user.workEndTime ? formatKoreanTime(user.workEndTime) : undefined],
         ]}
       />
       <InfoList
         className="min-w-0 flex-1 border-l border-gray-300 pl-[55px] max-compact:border-l-0 max-compact:pl-0"
         rows={[
-          ['퇴근 시간', user.workEndTime ? formatKoreanTime(user.workEndTime) : undefined],
           ['재직 직군', labelOf(options.jobGroups, user.currentJobGroup)],
           ['희망 직군', labelOf(options.jobGroups, user.targetJobGroup)],
+          // 세부 직군은 서버에 "재직 직군의 세부 직군"(currentJobDetail)으로 저장된다 (희망 직군의 세부 직군은 없음, 사용자 확정)
+          ['세부 직군', user.currentJobDetail ?? undefined],
           ['얻고 싶은 역량', competencies],
         ]}
       />

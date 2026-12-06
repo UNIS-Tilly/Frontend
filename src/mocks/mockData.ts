@@ -42,9 +42,9 @@ export function createMockDb(startLevel: number): MockDb {
       email: 'mock@tilly.test',
       workEndTime: null, // 퇴근 시간이 없으면 기록 완료 버튼을 언제든 누를 수 있다
       gender: null,
-      age: null,
+      age: 22,
       currentJobGroup: null,
-      currentJobDetail: null,
+      currentJobDetail: 'UI 디자이너',
       targetJobGroup: null,
       competencies: [],
       level: startLevel,
