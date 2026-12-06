@@ -7,7 +7,17 @@ import { ApiError } from './api/client.ts'
 import App from './App.tsx'
 import './index.css'
 import { initAnalytics } from './lib/analytics.ts'
+import { USE_MOCK } from './lib/env.ts'
 import { AuthProvider } from './providers/AuthProvider.tsx'
+
+// MOCK: 개발용 가짜 서버(.env.local 에 VITE_USE_MOCK=true). 앱이 처음 서버를 부르기 전에 켜야 해서 맨 앞에 둔다.
+// 동적 import 라서 꺼져 있으면 가짜 서버 코드는 읽지도 않는다.
+// import.meta.env.DEV 를 여기서 한 번 더 검사하는 이유(환경변수는 env.ts 에서만 읽는다는 규칙의 유일한 예외):
+// 배포 빌드에서 이 if 가 통째로 지워져야 가짜 서버 파일이 dist 에 아예 만들어지지 않는다. (env.ts 의 값만 쓰면 파일이 남는다)
+if (import.meta.env.DEV && USE_MOCK) {
+  const { installMockServer } = await import('./mocks/installMockServer.ts')
+  installMockServer()
+}
 
 initAnalytics() // 방문 통계(GA). 측정 ID 가 없으면 아무것도 하지 않는다.
 

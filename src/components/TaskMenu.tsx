@@ -9,7 +9,7 @@ type Props = {
 }
 
 // 할 일 한 줄 오른쪽의 ⋮ 버튼과, 누르면 열리는 메뉴(수정 / 내일 하기 / 삭제).
-// 시안: docs/design/screens/1-home/popover-task-menu.svg (158×125)
+// 시안: docs/design/screens/1-home/popover-task-menu.svg (158×131, 세 칸 높이가 모두 43 — 2차 피드백 2026-12-06 시안에서 맨 위 칸만 작던 것을 맞춤)
 // 메뉴 위치는 피그마 1-2 home-popover 캡처 기준: ⋮ 아래로 12px, 오른쪽 끝은 ⋮보다 4px 안쪽.
 export default function TaskMenu({ taskTitle, onEdit, onMoveToTomorrow, onDelete }: Props) {
   const [open, setOpen] = useState(false)
@@ -46,7 +46,7 @@ export default function TaskMenu({ taskTitle, onEdit, onMoveToTomorrow, onDelete
             type="button"
             role="menuitem"
             onClick={() => select(onEdit)}
-            className="h-[38px] cursor-pointer border-b border-gray-300 text-black-500"
+            className="h-[43px] cursor-pointer border-b border-gray-300 text-black-500"
           >
             수정
           </button>

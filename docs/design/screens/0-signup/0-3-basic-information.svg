@@ -1,6 +1,6 @@
-<svg width="1440" height="1588" viewBox="0 0 1440 1588" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg width="1440" height="1665" viewBox="0 0 1440 1665" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="0-3 basic-information">
-<rect width="1440" height="1588" fill="#F5F5F5"/>
+<rect width="1440" height="1665" fill="#F5F5F5"/>
 <g id="top bar">
 <rect width="1440" height="81" fill="white"/>
 <g id="akar-icons:chevron-right">
@@ -289,21 +289,26 @@
 </g>
 </g>
 <g id="Frame 189">
+<g id="Frame 185_4">
 <g id="Frame 144_7">
 <text id="&#236;&#132;&#184;&#235;&#182;&#128; &#236;&#167;&#129;&#234;&#181;&#176;" fill="#333333" style="white-space: pre" xml:space="preserve" font-family="Pretendard" font-size="18" font-weight="500" letter-spacing="0em"><tspan x="481.5" y="1339.9">&#xc138;&#xbd80; &#xc9c1;&#xad70;</tspan></text>
 </g>
+<g id="Frame 184_3">
+<text id="ex. &#234;&#180;&#145;&#234;&#179;&#160; AE, UI &#235;&#148;&#148;&#236;&#158;&#144;&#236;&#157;&#180;&#235;&#132;&#136;" fill="#666666" style="white-space: pre" xml:space="preserve" font-family="Pretendard" font-size="14" font-weight="500" letter-spacing="0em"><tspan x="481.5" y="1367.98">ex. &#xad11;&#xace0; AE, UI &#xb514;&#xc790;&#xc774;&#xb108;</tspan></text>
+</g>
+</g>
 <g id="inputbox_3">
 <g id="Frame 34_3">
-<path d="M485.5 1356.5H953.5C962.06 1356.5 969 1363.44 969 1372V1388C969 1396.56 962.06 1403.5 953.5 1403.5H485.5C476.94 1403.5 470 1396.56 470 1388V1372C470 1363.44 476.94 1356.5 485.5 1356.5Z" fill="white"/>
-<path d="M485.5 1356.5H953.5C962.06 1356.5 969 1363.44 969 1372V1388C969 1396.56 962.06 1403.5 953.5 1403.5H485.5C476.94 1403.5 470 1396.56 470 1388V1372C470 1363.44 476.94 1356.5 485.5 1356.5Z" stroke="#CFCFCF"/>
-<text id="&#236;&#167;&#167;&#236;&#157;&#128; &#235;&#169;&#148;&#235;&#170;&#168;&#235;&#165;&#188; &#236;&#158;&#133;&#235;&#160;&#165;&#237;&#149;&#180; &#236;&#163;&#188;&#236;&#132;&#184;&#236;&#154;&#148;._3" fill="#B3B3B3" style="white-space: pre" xml:space="preserve" font-family="Pretendard" font-size="16" font-weight="500" letter-spacing="0em"><tspan x="486.5" y="1385.69">&#xc138;&#xbd80; &#xc9c1;&#xad70;&#xc744; &#xc785;&#xb825;&#xd574; &#xc8fc;&#xc138;&#xc694;.</tspan></text>
+<path d="M485.5 1382.5H953.5C962.06 1382.5 969 1389.44 969 1398V1414C969 1422.56 962.06 1429.5 953.5 1429.5H485.5C476.94 1429.5 470 1422.56 470 1414V1398C470 1389.44 476.94 1382.5 485.5 1382.5Z" fill="white"/>
+<path d="M485.5 1382.5H953.5C962.06 1382.5 969 1389.44 969 1398V1414C969 1422.56 962.06 1429.5 953.5 1429.5H485.5C476.94 1429.5 470 1422.56 470 1414V1398C470 1389.44 476.94 1382.5 485.5 1382.5Z" stroke="#CFCFCF"/>
+<text id="&#236;&#167;&#167;&#236;&#157;&#128; &#235;&#169;&#148;&#235;&#170;&#168;&#235;&#165;&#188; &#236;&#158;&#133;&#235;&#160;&#165;&#237;&#149;&#180; &#236;&#163;&#188;&#236;&#132;&#184;&#236;&#154;&#148;._3" fill="#B3B3B3" style="white-space: pre" xml:space="preserve" font-family="Pretendard" font-size="16" font-weight="500" letter-spacing="0em"><tspan x="486.5" y="1411.69">&#xc138;&#xbd80; &#xc9c1;&#xad70;&#xc744; &#xc785;&#xb825;&#xd574; &#xc8fc;&#xc138;&#xc694;.</tspan></text>
 </g>
 </g>
 </g>
 </g>
 <g id="button_3">
-<path d="M469.5 1476C469.5 1467.16 476.663 1460 485.5 1460H953.5C962.337 1460 969.5 1467.16 969.5 1476V1486C969.5 1494.84 962.337 1502 953.5 1502H485.5C476.663 1502 469.5 1494.84 469.5 1486V1476Z" fill="#4678FD"/>
-<text id="&#234;&#184;&#176;&#235;&#161;&#157; &#236;&#153;&#132;&#235;&#163;&#140;&#237;&#149;&#152;&#234;&#184;&#176;_3" fill="white" style="white-space: pre" xml:space="preserve" font-family="Pretendard" font-size="16" font-weight="600" letter-spacing="0em"><tspan x="705.672" y="1486.69">&#xb2e4;&#xc74c;</tspan></text>
+<path d="M469.5 1502C469.5 1493.16 476.663 1486 485.5 1486H953.5C962.337 1486 969.5 1493.16 969.5 1502V1512C969.5 1520.84 962.337 1528 953.5 1528H485.5C476.663 1528 469.5 1520.84 469.5 1512V1502Z" fill="#4678FD"/>
+<text id="&#234;&#184;&#176;&#235;&#161;&#157; &#236;&#153;&#132;&#235;&#163;&#140;&#237;&#149;&#152;&#234;&#184;&#176;_3" fill="white" style="white-space: pre" xml:space="preserve" font-family="Pretendard" font-size="16" font-weight="600" letter-spacing="0em"><tspan x="705.672" y="1512.69">&#xb2e4;&#xc74c;</tspan></text>
 </g>
 </g>
 </g>
