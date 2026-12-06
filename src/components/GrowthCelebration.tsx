@@ -34,9 +34,9 @@ export default function GrowthCelebration({ level, onClose }: Props) {
     <div
       role="status"
       onClick={onClose}
-      // bg-black-500/70: 뒤의 기록 화면이 비치게 어둡게만 한다. 흰 글자가 읽히려면 이 정도로 어두워야 한다(50%면 흐릿함)
+      // bg-black-500/85: 뒤의 기록 화면이 비치게 어둡게만 한다. 흰 글자가 읽히려면 꽤 어두워야 한다(50%는 흐릿하고 70%도 뒤 화면 글자가 겹쳐 보여서 85%로 올림, 2026-12-06 디자인 조언)
       // pb: 시안(2-3 record-complete, 1440×900)에서 내용이 화면 가운데보다 조금 위에 있어서 그만큼 올린다
-      className="fixed inset-0 z-50 grid animate-growth-screen cursor-pointer place-items-center bg-black-500/70 pb-[39px] motion-reduce:animate-none"
+      className="fixed inset-0 z-50 grid animate-growth-screen cursor-pointer place-items-center bg-black-500/85 pb-[39px] motion-reduce:animate-none"
     >
       <div className="flex flex-col items-center text-center">
         {/* relative: 빛 번짐과 별(absolute)을 그림 기준으로 놓는다 */}
