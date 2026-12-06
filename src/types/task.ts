@@ -19,7 +19,7 @@ export type Task = {
 }
 
 // POST /api/tasks 요청. date 를 빼면 서버가 오늘로, dueDate 를 빼면 마감 없음으로 저장한다.
-// title 은 앞뒤 공백 제거 후 1~20자. dueDate 는 'YYYY-MM-DDTHH:mm' (시간 필수, 날짜만 보내면 400).
+// title 은 앞뒤 공백 제거 후 1~50자. dueDate 는 'YYYY-MM-DDTHH:mm' (시간 필수, 날짜만 보내면 400).
 export type CreateTaskRequest = {
   title: string
   date?: string
