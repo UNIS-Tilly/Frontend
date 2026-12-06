@@ -7,3 +7,6 @@ export const GOOGLE_REDIRECT_URI =
 export const GA_MEASUREMENT_ID: string = import.meta.env.VITE_GA_MEASUREMENT_ID ?? ''
 // 개발 서버(npm run dev)로 실행 중인지
 export const IS_DEV: boolean = import.meta.env.DEV
+// MOCK: 개발 서버에서 VITE_USE_MOCK=true 일 때만 켜지는 가짜 서버 스위치 (src/mocks).
+// import.meta.env.DEV 와 같이 검사해서, 배포 빌드에서는 항상 false 가 되고 가짜 서버 코드가 번들에 들어가지 않는다.
+export const USE_MOCK: boolean = import.meta.env.DEV && import.meta.env.VITE_USE_MOCK === 'true'
