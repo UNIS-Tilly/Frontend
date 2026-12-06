@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { useCloseOnOutside } from '../hooks/useCloseOnOutside'
 import { useCreateTask } from '../hooks/useCreateTask'
 import { useDragPosition } from '../hooks/useDragPosition'
@@ -12,6 +12,7 @@ import {
   toTimeString,
 } from '../lib/time'
 import type { Task } from '../types/task'
+import AutoGrowTextarea from './AutoGrowTextarea'
 import Calendar from './Calendar'
 import Dropdown from './Dropdown'
 
@@ -86,6 +87,15 @@ export default function AddTaskModal({ assignedDate, task, onClose }: Props) {
     }
   }
 
+  // 제목은 한 줄짜리 값이라 Enter 는 줄바꿈 대신 "추가하기"로 쓴다. (칸에서 줄이 바뀌어 보이는 건 길어서 자동으로 꺾인 것뿐)
+  // isComposing: 한글을 조합하는 중의 Enter(글자 확정)는 제출로 보지 않는다.
+  function handleTitleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+      event.preventDefault()
+      formRef.current?.requestSubmit()
+    }
+  }
+
   return (
     // 화면 전체를 덮는 층: 모달이 떠 있는 동안 뒤쪽 화면을 누르지 못하게 하고,
     // 뒤 화면을 어둡게(Black 500 50%) 한다. 디자이너 예시 시안(2026-12-03): 모달은 어둡게, 팝오버는 안 어둡게
@@ -129,14 +139,17 @@ export default function AddTaskModal({ assignedDate, task, onClose }: Props) {
         <label className="mt-l block text-body2" htmlFor="task-title">
           할 일
         </label>
-        <input
+        {/* 제목이 길면 가로로 밀리지 않고 아래로 줄바꿈되어 전부 보인다(2026-12-07 사용자 요청).
+            한 줄일 때 높이는 예전 입력칸과 같은 48px(min-h-12). 붙여넣은 글의 줄바꿈은 띄어쓰기로 바꾼다. */}
+        <AutoGrowTextarea
           id="task-title"
           value={title}
-          onChange={(event) => setTitle(event.target.value)}
+          onChange={(event) => setTitle(event.target.value.replace(/\r?\n/g, ' '))}
+          onKeyDown={handleTitleKeyDown}
           maxLength={TITLE_MAX_LENGTH}
           placeholder="할 일을 입력해 주세요."
           autoFocus
-          className="mt-xs h-12 w-full rounded-m border border-gray-400 px-m text-body2 text-black-500 outline-none placeholder:text-gray-500 focus:border-primary-500"
+          className="mt-xs block min-h-12 w-full resize-none overflow-hidden rounded-m border border-gray-400 px-m py-[10px] text-body2 text-black-500 outline-none placeholder:text-gray-500 focus:border-primary-500"
         />
 
         <p className="mt-l text-body2">마감 기한 (선택)</p>
