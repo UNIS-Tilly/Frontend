@@ -105,9 +105,12 @@
   --text-caption: 12px;
   --text-caption--line-height: 1.6;
 
-  /* 기록 완료 성장 연출(GrowthCelebration): 3초 동안 나타났다 사라지고, 그림은 살짝 커지며 나타난다 */
+  /* 기록 완료 성장 연출(GrowthCelebration): 3초 동안 나타났다 사라지고, 그림은 살짝 커지며 나타난다.
+     빛 번짐(glow)은 그림 뒤에서 퍼지고, 별(twinkle)은 크기가 커졌다 작아지며 깜빡인다(2026-12-06 2차 피드백) */
   --animate-growth-screen: growth-screen 3s ease-in-out forwards;
   --animate-growth-pop: growth-pop 0.6s ease-out;
+  --animate-growth-glow: growth-glow 1.2s ease-out forwards;
+  --animate-growth-twinkle: growth-twinkle 1.4s ease-in-out infinite;
   @keyframes growth-screen {
     0% {
       opacity: 0;
@@ -128,6 +131,31 @@
     to {
       opacity: 1;
       transform: scale(1);
+    }
+  }
+  @keyframes growth-glow {
+    from {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+    40% {
+      opacity: 0.9;
+      transform: scale(1.1);
+    }
+    to {
+      opacity: 0.6;
+      transform: scale(1);
+    }
+  }
+  @keyframes growth-twinkle {
+    0%,
+    100% {
+      opacity: 0;
+      transform: scale(0) rotate(0deg);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1) rotate(45deg);
     }
   }
 }
