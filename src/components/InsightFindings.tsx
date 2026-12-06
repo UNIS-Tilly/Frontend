@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useMe } from '../hooks/useMe'
 import type { InsightReport } from '../types/insight'
 
-// 리포트 아래쪽의 세 카드: 발견한 강점 / 기록에서 보완할 부분 / 다음 주 추천 행동.
+// 리포트 아래쪽의 세 카드: 발견한 강점 / 보완해 볼 부분 / 다음 주 추천 행동.
 // 시안: 4-2-insight-report.svg. 근거 기록·태그는 시안에 없어 보여 주지 않는다. (2026-11-30 결정)
 export default function InsightFindings({ report }: { report: InsightReport }) {
   const nickname = useMe().data?.nickname
@@ -22,7 +22,8 @@ export default function InsightFindings({ report }: { report: InsightReport }) {
       </FindingCard>
 
       <FindingCard
-        title="기록에서 보완할 부분"
+        // 2차 피드백(2026-12-06): 기록 보완뿐 아니라 업무 조언도 나와서 제목을 "기록에서 보완할 부분" → "보완해 볼 부분"으로 바꿨다
+        title="보완해 볼 부분"
         description="역량이 부족하다는 뜻이 아니에요. 현재 기록만으로는 충분히 설명하기 어려운 부분이에요."
       >
         {report.improvements.map((improvement) => (
