@@ -47,8 +47,9 @@ export default function TaskItem({ task, onToggle, onEdit, onMoveToTomorrow, onD
         <Checkbox checked={task.completed} />
       </button>
 
+      {/* 제목이 길면 "…"으로 자르지 않고 줄바꿈해서 전부 보여 준다(2026-12-07 사용자 결정). break-words: 띄어쓰기 없는 긴 글자도 칸 끝에서 꺾는다 */}
       <span
-        className={`ml-s min-w-0 flex-1 truncate text-body2 ${
+        className={`ml-s min-w-0 flex-1 text-body2 break-words ${
           task.completed ? 'text-black-300 line-through' : 'text-black-500'
         }`}
       >
