@@ -54,7 +54,7 @@ export default function RecordCompleteButton({
         disabled={disabled}
         className={`h-[42px] w-full rounded-m text-button font-semibold ${
           completed
-            ? 'bg-primary-200 text-primary-600'
+            ? 'bg-primary-100 text-primary-600' // 2차 피드백(2026-12-06): 연한 파랑 배경을 Primary 200 → Primary 100 으로
             : 'cursor-pointer bg-primary-500 text-white active:bg-primary-600 disabled:cursor-default disabled:bg-gray-400'
         }`}
       >

@@ -32,7 +32,8 @@ function toCompetencies(
   }))
 }
 
-const MOCK_PROFILE_OPTIONS: ProfileOptions = {
+// export: 개발용 가짜 서버(src/mocks)도 이 데이터를 그대로 쓴다
+export const MOCK_PROFILE_OPTIONS: ProfileOptions = {
   genders: [
     { code: 'MALE', label: '남성' },
     { code: 'FEMALE', label: '여성' },
