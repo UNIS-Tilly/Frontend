@@ -58,7 +58,7 @@ export default function GrowthCelebration({ level, onClose }: Props) {
           {/* 레벨 카드와 같은 문구. 카드에서는 좁아서 두 줄로 나눈 문구(6단계)도 여기서는 한 줄로 보여 준다 */}
           {stage.description(me.data?.nickname ?? '').replace('\n', ' ')}
         </p>
-        <p className="mt-xs text-h3 font-medium text-gray-300">
+        <p className="mt-xs text-h3 font-medium text-gray-200">
           벌써 {recordCount}번이나 기록했어요.
         </p>
       </div>
