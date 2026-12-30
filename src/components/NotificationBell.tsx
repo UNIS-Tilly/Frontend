@@ -35,12 +35,9 @@ export default function NotificationBell() {
     const { target } = notification
     if (!target) return
     setOpen(false)
-    if (target.type === 'TASK') navigate('/', { state: { date: target.date } })
-    else {
-      // 기록·인사이트 화면은 주소의 ?date= 로 날짜(주)를 받는다.
-      const path = target.type === 'RECORD' ? '/record' : '/insights'
-      navigate(target.date ? `${path}?date=${target.date}` : path)
-    }
+    // 홈·기록·인사이트 화면 모두 주소의 ?date= 로 날짜(주)를 받는다.
+    const path = { TASK: '/', RECORD: '/record', INSIGHT: '/insights' }[target.type]
+    navigate(target.date ? `${path}?date=${target.date}` : path)
   }
 
   return (
