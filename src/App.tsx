@@ -12,6 +12,7 @@ import RecordPage from './pages/RecordPage'
 import SettingsEditPage from './pages/SettingsEditPage'
 import SettingsPage from './pages/SettingsPage'
 import SignupPage from './pages/SignupPage'
+import { SelectedDateProvider } from './providers/SelectedDateProvider'
 
 // 주소(URL)와 화면(page)을 연결하는 지도. (Spring 의 @RequestMapping 목록과 비슷한 역할)
 export default function App() {
@@ -26,7 +27,14 @@ export default function App() {
 
       {/* 로그인해야 볼 수 있는 화면: RequireAuth 가 검사하고, AppLayout 이 공통 틀(메뉴)을 씌운다 */}
       <Route element={<RequireAuth />}>
-        <Route element={<AppLayout />}>
+        {/* SelectedDateProvider: 홈·기록·아카이브가 같은 날짜를 보게 한다 */}
+        <Route
+          element={
+            <SelectedDateProvider>
+              <AppLayout />
+            </SelectedDateProvider>
+          }
+        >
           <Route path="/" element={<HomePage />} />
           <Route path="/record" element={<RecordPage />} />
           <Route path="/archive" element={<ArchivePage />} />
